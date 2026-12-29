@@ -92,6 +92,7 @@
     .kpi-val { font-size: 20px; font-weight: 700; }
     .val-green { color: var(--success); }
     .val-amber { color: var(--warning); }
+    .val-red { color: var(--danger); }
 
     label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; text-align: left; }
     input, textarea, .select-btn {
@@ -157,6 +158,19 @@
     .badge-warn { background: #FEEBC8; color: var(--warning); }
     .badge-err { background: #FED7D7; color: var(--danger); }
     .badge-info { background: var(--primary-light); color: var(--primary); }
+
+    /* Resumo por categoria (Livro-Caixa) */
+    .cat-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 6px 10px;
+      background: var(--bg);
+      border-radius: 8px;
+    }
+    .cat-row strong { color: var(--text); }
 
     /* Calendário Visual */
     .cal-header {
@@ -311,24 +325,26 @@
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      padding: 8px 0 12px;
+      padding: 8px 2px 12px;
       z-index: 20;
     }
     nav button {
+      flex: 1;
+      min-width: 0;
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       cursor: pointer;
-      padding: 4px 8px;
+      padding: 4px 2px;
     }
     nav button.active { color: var(--primary); }
-    nav .icon { font-size: 20px; }
+    nav .icon { font-size: 19px; line-height: 1.1; }
 
     .modal-overlay {
       position: fixed; inset: 0;
@@ -487,6 +503,26 @@
         </div>
       </div>
 
+      <!-- RESUMO LIVRO-CAIXA: DESPESAS + LUCRO LÍQUIDO -->
+      <div id="cardCaixaInicio" class="card" style="display:none;">
+        <div class="row-2" style="margin-bottom:10px;">
+          <div>
+            <div class="kpi-label">Despesas no mês</div>
+            <div class="kpi-val val-red" id="kpiDespesas">R$ 0,00</div>
+            <div class="item-sub" id="kpiDedutivelSub">Dedutível: R$ 0,00</div>
+          </div>
+          <div>
+            <div class="kpi-label">Lucro líquido</div>
+            <div class="kpi-val val-green" id="kpiLucro">R$ 0,00</div>
+            <div class="item-sub">Recebido − Despesas</div>
+          </div>
+        </div>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="mudarAba('despesas')">Abrir Livro-Caixa</button>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="abrirNovaDespesaRapida()">+ Despesa</button>
+        </div>
+      </div>
+
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div class="kpi-label">Pendentes no Receita Saúde</div>
@@ -580,7 +616,7 @@
       <input type="hidden" id="agStatusEdit" value="Agendado">
     </section>
 
-    <!-- ABA 2: LANÇAR -->
+    <!-- ABA LANÇAR RECEITA -->
     <section id="tab-lancar" class="tab">
       <div class="card">
         <div class="item-title" style="margin-bottom:6px;">Novo Lançamento</div>
@@ -629,7 +665,114 @@
       </div>
     </section>
 
-    <!-- ABA 3: PACIENTES -->
+    <!-- ABA LIVRO-CAIXA (DESPESAS) -->
+    <section id="tab-despesas" class="tab">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div class="item-title">Livro-Caixa (Despesas)</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="abrirFormDespesa()">+ Nova</button>
+        </div>
+
+        <div class="comp-box">
+          <div class="row-2">
+            <div>
+              <label style="margin-top:0;">Mês</label>
+              <input type="hidden" id="despMes" value="01">
+              <button type="button" class="select-btn" id="btn_despMes" onclick="abrirSeletor('despMes')">
+                <span>Janeiro</span><span class="select-arrow">▼</span>
+              </button>
+            </div>
+            <div>
+              <label style="margin-top:0;">Ano</label>
+              <input type="hidden" id="despAno" value="2026">
+              <button type="button" class="select-btn" id="btn_despAno" onclick="abrirSeletor('despAno')">
+                <span>2026</span><span class="select-arrow">▼</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-top:12px;margin-bottom:0;">
+          <div style="background:var(--bg);padding:10px 12px;border-radius:10px;">
+            <div class="kpi-label">Total no mês</div>
+            <div class="kpi-val val-red" style="font-size:18px;" id="caixaTotalMes">R$ 0,00</div>
+          </div>
+          <div style="background:var(--bg);padding:10px 12px;border-radius:10px;">
+            <div class="kpi-label">Dedutível Carnê-Leão</div>
+            <div class="kpi-val val-green" style="font-size:18px;" id="caixaDedutivelMes">R$ 0,00</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-outline" onclick="exportarCSVLivroCaixaUI()">Exportar CSV (Carnê-Leão)</button>
+      </div>
+
+      <!-- FORMULÁRIO DE NOVA DESPESA -->
+      <div id="formDespesaCard" class="card" style="display:none;">
+        <div class="item-title" style="margin-bottom:4px;">Nova Despesa</div>
+
+        <label>Descrição</label>
+        <input type="text" id="despDescricao" placeholder="Ex: Aluguel sala coworking, Anuidade CRP...">
+
+        <div class="row-2">
+          <div>
+            <label>Valor (R$)</label>
+            <input type="number" step="0.01" id="despValor" placeholder="150.00">
+          </div>
+          <div>
+            <label>Data</label>
+            <input type="date" id="despData">
+          </div>
+        </div>
+
+        <label>Categoria</label>
+        <input type="hidden" id="despCategoria" value="Aluguel / Coworking">
+        <button type="button" class="select-btn" id="btn_despCategoria" onclick="abrirSeletor('despCategoria')">
+          <span>Aluguel / Coworking</span><span class="select-arrow">▼</span>
+        </button>
+
+        <div class="row-2">
+          <div>
+            <label>Dedutível (Carnê-Leão)?</label>
+            <input type="hidden" id="despDedutivel" value="SIM">
+            <button type="button" class="select-btn" id="btn_despDedutivel" onclick="abrirSeletor('despDedutivel')">
+              <span>Sim (Dedutível)</span><span class="select-arrow">▼</span>
+            </button>
+          </div>
+          <div>
+            <label>Forma</label>
+            <input type="hidden" id="despForma" value="Pix">
+            <button type="button" class="select-btn" id="btn_despForma" onclick="abrirSeletor('despForma')">
+              <span>Pix</span><span class="select-arrow">▼</span>
+            </button>
+          </div>
+        </div>
+
+        <label>Observação / Comprovante (opcional)</label>
+        <input type="text" id="despObs" placeholder="Ex: NF 1234, recibo salvo no Drive...">
+
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" onclick="fecharFormDespesa()">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="salvarDespesaUI()">Salvar</button>
+        </div>
+      </div>
+
+      <!-- RESUMO POR CATEGORIA -->
+      <div id="cardCategoriasDesp" class="card" style="display:none;">
+        <div class="item-title">Resumo por categoria</div>
+        <div id="listaCategoriasDesp" class="cat-list"></div>
+      </div>
+
+      <!-- LANÇAMENTOS DE DESPESAS DO MÊS -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="item-title">Despesas do período</div>
+          <span class="badge badge-info" id="badgeQtdDesp">0</span>
+        </div>
+        <div id="listaDespesas"></div>
+      </div>
+    </section>
+
+    <!-- ABA PACIENTES -->
     <section id="tab-pacientes" class="tab">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -692,7 +835,7 @@
       <div class="card" id="listaPacientes"></div>
     </section>
 
-    <!-- ABA 4: RECEITA SAÚDE -->
+    <!-- ABA RECEITA SAÚDE -->
     <section id="tab-receita" class="tab">
       <div class="card">
         <div class="item-title" style="margin-bottom:4px;">Fechamento Receita Saúde</div>
@@ -730,6 +873,7 @@
     <button class="active" data-tab="inicio" onclick="mudarAba('inicio')"><span class="icon">⌂</span>Início</button>
     <button id="navAgenda" data-tab="agenda" style="display:none;" onclick="mudarAba('agenda')"><span class="icon">◷</span>Agenda</button>
     <button data-tab="lancar" onclick="mudarAba('lancar')"><span class="icon">＋</span>Lançar</button>
+    <button id="navDespesas" data-tab="despesas" style="display:none;" onclick="mudarAba('despesas')"><span class="icon">▤</span>Caixa</button>
     <button data-tab="pacientes" onclick="mudarAba('pacientes')"><span class="icon">☺</span>Pacientes</button>
     <button data-tab="receita" onclick="mudarAba('receita')"><span class="icon">✓</span>Receita</button>
   </nav>
@@ -759,7 +903,7 @@
     </div>
   </div>
 
-  <!-- Bottom-Sheet de Horário Personalizado (substitui relógio nativo) -->
+  <!-- Bottom-Sheet de Horário Personalizado -->
   <div id="timePickerSheet" class="sheet-overlay" onclick="if(event.target.id==='timePickerSheet') fecharSeletorHorario()">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -783,7 +927,7 @@
   <script>
     let API_URL = localStorage.getItem('consultorio_api_url') || '';
     let PIN_SALVO = localStorage.getItem('consultorio_pin') || '';
-    let ESTADO = { pacientes: [], resumo: {}, agendaMes: [], modulos: {}, linkAnamnese: '', valorPadrao: 200, competenciaAtual: '' };
+    let ESTADO = { pacientes: [], resumo: {}, agendaMes: [], despesasMes: null, modulos: {}, linkAnamnese: '', valorPadrao: 200, competenciaAtual: '' };
     let seletorInicializado = false;
     let acaoModalPendente = null;
     let seletorAtualId = null;
@@ -792,11 +936,14 @@
     const HOJE_DATE = new Date();
     const HOJE_ISO = formatarDataISO(HOJE_DATE);
     let agendaAno = HOJE_DATE.getFullYear();
-    let agendaMes = HOJE_DATE.getMonth() + 1; // 1..12
+    let agendaMes = HOJE_DATE.getMonth() + 1;
     let agendaDiaSelecionado = HOJE_ISO;
     let agendaEventosAtual = [];
     let agendaEventosMesCorrente = [];
     let idAgendamentoStatusAlvo = '';
+
+    // Estado do Livro-Caixa
+    let despesasResumoAtual = null;
 
     const NOMES_MESES = [
       'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -805,6 +952,10 @@
     const NOMES_DIAS_SEMANA = [
       'Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'
     ];
+    const OPCOES_MESES = NOMES_MESES.map((label, idx) => ({
+      value: String(idx + 1).padStart(2, '0'),
+      label
+    }));
 
     // Horários padrão da grade (07:00 às 21:30 de 30 em 30 min)
     const HORARIOS_GRADE = [];
@@ -860,18 +1011,42 @@
         ],
         onChange: togglePagador
       },
-      recMes: {
-        titulo: 'Selecionar Mês',
+      recMes: { titulo: 'Selecionar Mês', opcoes: OPCOES_MESES },
+      recAno: { titulo: 'Selecionar Ano', opcoes: [] },
+      despMes: { titulo: 'Mês do Livro-Caixa', opcoes: OPCOES_MESES, onChange: () => carregarDespesasMesUI(true) },
+      despAno: { titulo: 'Ano do Livro-Caixa', opcoes: [], onChange: () => carregarDespesasMesUI(true) },
+      despCategoria: {
+        titulo: 'Categoria da Despesa',
         opcoes: [
-          { value: '01', label: 'Janeiro' }, { value: '02', label: 'Fevereiro' },
-          { value: '03', label: 'Março' },   { value: '04', label: 'Abril' },
-          { value: '05', label: 'Maio' },    { value: '06', label: 'Junho' },
-          { value: '07', label: 'Julho' },   { value: '08', label: 'Agosto' },
-          { value: '09', label: 'Setembro' },{ value: '10', label: 'Outubro' },
-          { value: '11', label: 'Novembro' },{ value: '12', label: 'Dezembro' }
+          { value: 'Aluguel / Coworking', label: 'Aluguel / Coworking' },
+          { value: 'Água, Luz e Internet', label: 'Água, Luz e Internet' },
+          { value: 'Conselho (CRP / Classe)', label: 'Conselho (CRP / Classe)' },
+          { value: 'Supervisão / Formação', label: 'Supervisão / Formação' },
+          { value: 'Software / Sistemas', label: 'Software / Sistemas' },
+          { value: 'Material de Escritório', label: 'Material de Escritório' },
+          { value: 'Marketing / Divulgação', label: 'Marketing / Divulgação' },
+          { value: 'Contabilidade / Taxas', label: 'Contabilidade / Taxas' },
+          { value: 'Outras Despesas', label: 'Outras Despesas' }
         ]
       },
-      recAno: { titulo: 'Selecionar Ano', opcoes: [] }
+      despDedutivel: {
+        titulo: 'Dedutível no Carnê-Leão?',
+        opcoes: [
+          { value: 'SIM', label: 'Sim (Dedutível)' },
+          { value: 'NÃO', label: 'Não dedutível' }
+        ]
+      },
+      despForma: {
+        titulo: 'Forma de Pagamento',
+        opcoes: [
+          { value: 'Pix', label: 'Pix' },
+          { value: 'Boleto', label: 'Boleto' },
+          { value: 'Cartão de Crédito', label: 'Cartão de Crédito' },
+          { value: 'Cartão de Débito', label: 'Cartão de Débito' },
+          { value: 'Transferência', label: 'Transferência' },
+          { value: 'Dinheiro', label: 'Dinheiro' }
+        ]
+      }
     };
 
     function formatarDataISO(dt) {
@@ -892,6 +1067,7 @@
     window.onload = () => {
       document.getElementById('lancData').value = HOJE_ISO;
       document.getElementById('agData').value = HOJE_ISO;
+      document.getElementById('despData').value = HOJE_ISO;
       popularAnosSeletor();
 
       const params = new URLSearchParams(window.location.search);
@@ -1093,7 +1269,7 @@
       if (cfg && typeof cfg.onChange === 'function') cfg.onChange();
     }
 
-    /* Seletor de Horário Personalizado (grade visual + campo manual) */
+    /* Seletor de Horário Personalizado */
     function definirHoraAgenda(horaStr) {
       document.getElementById('agHora').value = horaStr;
       document.getElementById('btn_agHora').querySelector('span').textContent = horaStr;
@@ -1171,18 +1347,27 @@
         lista.push({ value: String(a), label: String(a) });
       }
       OPCOES_SELETORES.recAno.opcoes = lista;
+      OPCOES_SELETORES.despAno.opcoes = lista;
       definirValorSeletor('recAno', String(anoAtual));
+      definirValorSeletor('despAno', String(anoAtual));
     }
 
     function definirSeletorCompetencia(comp) {
       if (!comp || !comp.includes('/')) return;
       const [mes, ano] = comp.split('/');
-      definirValorSeletor('recMes', mes.padStart(2, '0'));
+      const mm = mes.padStart(2, '0');
+      definirValorSeletor('recMes', mm);
       definirValorSeletor('recAno', ano);
+      definirValorSeletor('despMes', mm);
+      definirValorSeletor('despAno', ano);
     }
 
     function obterCompetenciaSelecionada() {
       return `${document.getElementById('recMes').value}/${document.getElementById('recAno').value}`;
+    }
+
+    function obterCompetenciaDespesaSelecionada() {
+      return `${document.getElementById('despMes').value}/${document.getElementById('despAno').value}`;
     }
 
     function mudarAba(nome) {
@@ -1209,7 +1394,7 @@
         renderSelectPacientes();
         renderPacientes();
 
-        // Controle automático do módulo de Agenda Própria (Essencial vs. Completo)
+        // Módulo Agenda Própria
         const temAgenda = Boolean(res.modulos && res.modulos.agenda);
         document.getElementById('navAgenda').style.display = temAgenda ? 'flex' : 'none';
         document.getElementById('cardAgendaInicio').style.display = temAgenda ? 'block' : 'none';
@@ -1229,7 +1414,23 @@
           }
         }
 
-        // Controle automático do módulo de Pré-Consulta / Anamnese (Pacote Completo)
+        // Módulo Livro-Caixa (Despesas)
+        const temDespesas = Boolean(res.modulos && res.modulos.despesas);
+        document.getElementById('navDespesas').style.display = temDespesas ? 'flex' : 'none';
+        document.getElementById('cardCaixaInicio').style.display = temDespesas ? 'block' : 'none';
+
+        if (temDespesas) {
+          renderResumoCaixaInicio(res.despesasMes);
+          const compDespSel = obterCompetenciaDespesaSelecionada();
+          if (compDespSel === res.competenciaAtual && res.despesasMes) {
+            despesasResumoAtual = res.despesasMes;
+            renderLivroCaixa();
+          } else {
+            await carregarDespesasMesUI(false);
+          }
+        }
+
+        // Módulo Pré-Consulta / Anamnese
         const linkAnam = (res.modulos && res.modulos.anamnese && res.linkAnamnese) ? res.linkAnamnese : '';
         const boxAnam = document.getElementById('boxLinkAnamnese');
         if (linkAnam) {
@@ -1278,6 +1479,179 @@
           </div>
         </div>
       `).join('');
+    }
+
+    /* =====================================================================
+     * LIVRO-CAIXA (DESPESAS DEDUTÍVEIS E LUCRO LÍQUIDO)
+     * ===================================================================== */
+    function renderResumoCaixaInicio(despMes) {
+      const totalDesp = despMes ? Number(despMes.totalDespesas || 0) : 0;
+      const totalDed = despMes ? Number(despMes.totalDedutivel || 0) : 0;
+      const recebido = ESTADO.resumo ? Number(ESTADO.resumo.recebidoMes || 0) : 0;
+      const lucro = recebido - totalDesp;
+
+      document.getElementById('kpiDespesas').textContent = moeda(totalDesp);
+      document.getElementById('kpiDedutivelSub').textContent = `Dedutível: ${moeda(totalDed)}`;
+
+      const elLucro = document.getElementById('kpiLucro');
+      elLucro.textContent = moeda(lucro);
+      elLucro.className = `kpi-val ${lucro >= 0 ? 'val-green' : 'val-red'}`;
+    }
+
+    function abrirNovaDespesaRapida() {
+      mudarAba('despesas');
+      abrirFormDespesa();
+    }
+
+    function abrirFormDespesa() {
+      document.getElementById('despDescricao').value = '';
+      document.getElementById('despValor').value = '';
+      document.getElementById('despData').value = HOJE_ISO;
+      definirValorSeletor('despCategoria', 'Aluguel / Coworking');
+      definirValorSeletor('despDedutivel', 'SIM');
+      definirValorSeletor('despForma', 'Pix');
+      document.getElementById('despObs').value = '';
+      document.getElementById('formDespesaCard').style.display = 'block';
+    }
+
+    function fecharFormDespesa() {
+      document.getElementById('formDespesaCard').style.display = 'none';
+    }
+
+    async function carregarDespesasMesUI(usarLoader = true) {
+      const comp = obterCompetenciaDespesaSelecionada();
+      if (usarLoader) showLoader(true);
+      try {
+        const res = await chamarAPI('listarDespesasMes', { competencia: comp });
+        despesasResumoAtual = res;
+        renderLivroCaixa();
+        if (comp === ESTADO.competenciaAtual) {
+          ESTADO.despesasMes = res;
+          renderResumoCaixaInicio(res);
+        }
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        if (usarLoader) showLoader(false);
+      }
+    }
+
+    function renderLivroCaixa() {
+      const d = despesasResumoAtual || { totalDespesas: 0, totalDedutivel: 0, porCategoria: [], itens: [] };
+      document.getElementById('caixaTotalMes').textContent = moeda(d.totalDespesas);
+      document.getElementById('caixaDedutivelMes').textContent = moeda(d.totalDedutivel);
+      document.getElementById('badgeQtdDesp').textContent = `${(d.itens || []).length} ${(d.itens || []).length === 1 ? 'item' : 'itens'}`;
+
+      const cardCat = document.getElementById('cardCategoriasDesp');
+      const elCat = document.getElementById('listaCategoriasDesp');
+      if (d.porCategoria && d.porCategoria.length > 0) {
+        cardCat.style.display = 'block';
+        elCat.innerHTML = d.porCategoria.map(c => `
+          <div class="cat-row">
+            <span>${escaparHTML(c.categoria)}</span>
+            <strong>${moeda(c.total)}</strong>
+          </div>
+        `).join('');
+      } else {
+        cardCat.style.display = 'none';
+      }
+
+      const elLista = document.getElementById('listaDespesas');
+      if (!d.itens || d.itens.length === 0) {
+        elLista.innerHTML = '<div class="item-sub">Nenhuma despesa registrada neste período. Toque em <b>+ Nova</b> para lançar.</div>';
+        return;
+      }
+
+      elLista.innerHTML = d.itens.map(item => `
+        <div class="item">
+          <div>
+            <div class="item-title">${escaparHTML(item.descricao)}</div>
+            <div class="item-sub">${item.dataBR} • ${escaparHTML(item.categoria)} • ${escaparHTML(item.formaPagamento)}</div>
+            <div style="margin-top:4px;">
+              ${item.dedutivel
+                ? '<span class="badge badge-ok">Dedutível</span>'
+                : '<span class="badge badge-warn">Não dedutível</span>'}
+              ${item.observacao ? `<span class="item-sub" style="margin-left:6px;">${escaparHTML(item.observacao)}</span>` : ''}
+            </div>
+          </div>
+          <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+            <div class="item-title val-red">${moeda(item.valor)}</div>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmarExclusaoDespesa('${item.id}', '${escaparHTML(item.descricao).replace(/'/g, "\\'")}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function salvarDespesaUI() {
+      const payload = {
+        descricao: document.getElementById('despDescricao').value.trim(),
+        valor: document.getElementById('despValor').value,
+        dataISO: document.getElementById('despData').value,
+        categoria: document.getElementById('despCategoria').value,
+        dedutivel: document.getElementById('despDedutivel').value === 'SIM',
+        formaPagamento: document.getElementById('despForma').value,
+        observacao: document.getElementById('despObs').value.trim()
+      };
+
+      if (!payload.descricao) return toast('Informe a descrição da despesa.');
+      if (!payload.valor || Number(payload.valor) <= 0) return toast('Informe um valor válido.');
+      if (!payload.dataISO) return toast('Informe a data.');
+
+      showLoader(true);
+      try {
+        const res = await chamarAPI('salvarDespesa', payload);
+        fecharFormDespesa();
+        toast('Despesa registrada!');
+
+        if (res.competencia && res.competencia.includes('/')) {
+          const [mm, aaaa] = res.competencia.split('/');
+          definirValorSeletor('despMes', mm);
+          definirValorSeletor('despAno', aaaa);
+        }
+        await carregarDespesasMesUI(false);
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        showLoader(false);
+      }
+    }
+
+    function confirmarExclusaoDespesa(idDespesa, descricao) {
+      abrirModalConfirm(
+        'Excluir despesa',
+        `Deseja remover "${descricao}" do Livro-Caixa?`,
+        async () => {
+          showLoader(true);
+          try {
+            await chamarAPI('excluirDespesa', { idDespesa });
+            toast('Despesa removida.');
+            await carregarDespesasMesUI(false);
+          } catch (err) {
+            toast(err.message);
+          } finally {
+            showLoader(false);
+          }
+        }
+      );
+    }
+
+    async function exportarCSVLivroCaixaUI() {
+      const comp = obterCompetenciaDespesaSelecionada();
+      showLoader(true);
+      try {
+        const res = await chamarAPI('gerarCSVLivroCaixa', { competencia: comp });
+        const blob = new Blob([res.conteudoCSV], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = res.nomeArquivo;
+        a.click();
+        toast(`CSV exportado (${res.quantidade} despesa(s))!`);
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        showLoader(false);
+      }
     }
 
     /* =====================================================================
