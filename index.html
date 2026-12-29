@@ -262,6 +262,48 @@
       margin-top: 10px;
     }
 
+    /* Seletor de Horário Personalizado */
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 4px 0 12px;
+    }
+    .time-slot {
+      padding: 11px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .time-slot.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .time-custom-row {
+      display: flex;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+    .time-custom-row input {
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .time-custom-row .btn {
+      width: auto;
+      margin-top: 0;
+      padding: 12px 18px;
+    }
+
     nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -304,7 +346,7 @@
       animation: fadeIn 0.18s ease;
     }
     .modal-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
-    .modal-msg { font-size: 14px; color: var(--muted); line-height: 1.45; margin-bottom: 16px; }
+    .modal-msg { font-size: 14px; color: var(--muted); line-height: 1.45; margin-bottom: 16px; white-space: pre-line; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-actions .btn { margin-top: 0; padding: 11px; font-size: 14px; }
 
@@ -503,7 +545,10 @@
           </div>
           <div>
             <label>Horário</label>
-            <input type="time" id="agHora" value="09:00">
+            <input type="hidden" id="agHora" value="09:00">
+            <button type="button" class="select-btn" id="btn_agHora" onclick="abrirSeletorHorario()">
+              <span>09:00</span><span class="select-arrow">▼</span>
+            </button>
           </div>
         </div>
 
@@ -518,7 +563,7 @@
 
         <div class="row-2">
           <button type="button" class="btn btn-outline" onclick="fecharFormAgenda()">Cancelar</button>
-          <button type="button" class="btn btn-primary" onclick="salvarAgendamentoUI()">Salvar</button>
+          <button type="button" class="btn btn-primary" onclick="salvarAgendamentoUI(false)">Salvar</button>
         </div>
       </div>
 
@@ -708,6 +753,24 @@
     </div>
   </div>
 
+  <!-- Bottom-Sheet de Horário Personalizado (substitui relógio nativo) -->
+  <div id="timePickerSheet" class="sheet-overlay" onclick="if(event.target.id==='timePickerSheet') fecharSeletorHorario()">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title">Selecionar Horário</div>
+        <button type="button" class="sheet-close" onclick="fecharSeletorHorario()">Fechar</button>
+      </div>
+      <div class="sheet-list">
+        <div id="timeGrid" class="time-grid"></div>
+      </div>
+      <div class="time-custom-row">
+        <input type="tel" id="inputHoraManual" maxlength="5" placeholder="Outro (ex: 08:15)" oninput="this.value = mascaraHora(this.value)">
+        <button type="button" class="btn btn-primary" onclick="aplicarHoraManual()">Usar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="loader">Processando...</div>
   <div id="toast"></div>
 
@@ -736,6 +799,13 @@
     const NOMES_DIAS_SEMANA = [
       'Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'
     ];
+
+    // Horários padrão da grade (07:00 às 21:30 de 30 em 30 min)
+    const HORARIOS_GRADE = [];
+    for (let h = 7; h <= 21; h++) {
+      const hh = String(h).padStart(2, '0');
+      HORARIOS_GRADE.push(`${hh}:00`, `${hh}:30`);
+    }
 
     const OPCOES_SELETORES = {
       lancPaciente: { titulo: 'Selecionar Paciente', opcoes: [], onChange: preencherValorPaciente },
@@ -1017,6 +1087,46 @@
       if (cfg && typeof cfg.onChange === 'function') cfg.onChange();
     }
 
+    /* Seletor de Horário Personalizado (grade visual + campo manual) */
+    function definirHoraAgenda(horaStr) {
+      document.getElementById('agHora').value = horaStr;
+      document.getElementById('btn_agHora').querySelector('span').textContent = horaStr;
+    }
+
+    function abrirSeletorHorario() {
+      const atual = document.getElementById('agHora').value || '09:00';
+      document.getElementById('inputHoraManual').value = '';
+      document.getElementById('timeGrid').innerHTML = HORARIOS_GRADE.map(h => `
+        <button type="button" class="time-slot ${h === atual ? 'selected' : ''}" onclick="escolherHorarioGrade('${h}')">${h}</button>
+      `).join('');
+      document.getElementById('timePickerSheet').style.display = 'flex';
+    }
+
+    function fecharSeletorHorario() {
+      document.getElementById('timePickerSheet').style.display = 'none';
+    }
+
+    function escolherHorarioGrade(horaStr) {
+      definirHoraAgenda(horaStr);
+      fecharSeletorHorario();
+    }
+
+    function mascaraHora(valor) {
+      const d = String(valor || '').replace(/\D/g, '').slice(0, 4);
+      if (d.length <= 2) return d;
+      return `${d.slice(0, 2)}:${d.slice(2)}`;
+    }
+
+    function aplicarHoraManual() {
+      const val = document.getElementById('inputHoraManual').value.trim();
+      const m = val.match(/^(\d{2}):(\d{2})$/);
+      if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) {
+        return toast('Informe um horário válido entre 00:00 e 23:59.');
+      }
+      definirHoraAgenda(val);
+      fecharSeletorHorario();
+    }
+
     /* Modal Personalizado */
     function abrirModalConfirm(titulo, mensagem, aoConfirmar) {
       document.getElementById('modalTitle').textContent = titulo;
@@ -1154,7 +1264,7 @@
     }
 
     /* =====================================================================
-     * AGENDA PRÓPRIA (CALENDÁRIO VISUAL + RECORRÊNCIA + WHATSAPP)
+     * AGENDA PRÓPRIA (CALENDÁRIO VISUAL + RECORRÊNCIA + CONFLITOS + WHATSAPP)
      * ===================================================================== */
     function classeBadgeStatusAgenda(status) {
       if (status === 'Confirmado' || status === 'Realizado') return 'badge-ok';
@@ -1164,7 +1274,7 @@
 
     function renderAgendaHojeInicio() {
       const el = document.getElementById('listaAgendaHoje');
-      const hojeLista = agendaEventosMesCorrente.filter(ev => ev.dataISO === HOJE_ISO);
+      const hojeLista = agendaEventosMesCorrente.filter(ev => String(ev.dataISO || '').trim() === HOJE_ISO);
 
       if (!hojeLista.length) {
         el.innerHTML = '<div class="item-sub">Nenhum atendimento agendado para hoje.</div>';
@@ -1188,10 +1298,8 @@
     function renderCalendario() {
       document.getElementById('calMesLabel').textContent = `${NOMES_MESES[agendaMes - 1]} ${agendaAno}`;
 
-      // Mapeia dias do mês que possuem ao menos 1 atendimento
-      const diasComEventos = new Set(agendaEventosAtual.map(ev => ev.dataISO));
-
-      const primeiroDiaSemana = new Date(agendaAno, agendaMes - 1, 1).getDay(); // 0=Dom
+      const diasComEventos = new Set(agendaEventosAtual.map(ev => String(ev.dataISO || '').trim()));
+      const primeiroDiaSemana = new Date(agendaAno, agendaMes - 1, 1).getDay();
       const totalDiasMes = new Date(agendaAno, agendaMes, 0).getDate();
 
       let html = '';
@@ -1231,7 +1339,7 @@
       const diaSem = NOMES_DIAS_SEMANA[dt.getDay()];
       document.getElementById('tituloDiaAgenda').textContent = `${diaSem}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
 
-      const doDia = agendaEventosAtual.filter(ev => ev.dataISO === agendaDiaSelecionado);
+      const doDia = agendaEventosAtual.filter(ev => String(ev.dataISO || '').trim() === agendaDiaSelecionado);
       document.getElementById('badgeQtdDia').textContent = `${doDia.length} ${doDia.length === 1 ? 'sessão' : 'sessões'}`;
 
       const el = document.getElementById('listaAgendaDia');
@@ -1296,7 +1404,7 @@
     function abrirFormAgenda() {
       definirValorSeletor('agPaciente', '', 'Selecione um paciente...');
       document.getElementById('agData').value = agendaDiaSelecionado || HOJE_ISO;
-      document.getElementById('agHora').value = '09:00';
+      definirHoraAgenda('09:00');
       definirValorSeletor('agRepetir', '1');
       document.getElementById('agObs').value = '';
       document.getElementById('formAgendaCard').style.display = 'block';
@@ -1306,13 +1414,14 @@
       document.getElementById('formAgendaCard').style.display = 'none';
     }
 
-    async function salvarAgendamentoUI() {
+    async function salvarAgendamentoUI(forcarConflito = false) {
       const payload = {
         idPaciente: document.getElementById('agPaciente').value,
         dataISO: document.getElementById('agData').value,
         hora: document.getElementById('agHora').value,
         repetirSemanas: document.getElementById('agRepetir').value,
-        observacao: document.getElementById('agObs').value
+        observacao: document.getElementById('agObs').value,
+        forcarConflito: Boolean(forcarConflito)
       };
       if (!payload.idPaciente) return toast('Selecione um paciente.');
       if (!payload.dataISO || !payload.hora) return toast('Informe data e horário.');
@@ -1320,10 +1429,23 @@
       showLoader(true);
       try {
         const res = await chamarAPI('salvarAgendamento', payload);
+
+        if (res.conflito && res.conflitos && res.conflitos.length > 0) {
+          showLoader(false);
+          const resumoConflitos = res.conflitos
+            .map(c => `• ${c.dataBR} às ${c.hora} — ${c.nomePaciente}`)
+            .join('\n');
+          abrirModalConfirm(
+            'Horário já ocupado',
+            `Já existe agendamento nesse horário:\n\n${resumoConflitos}\n\nDeseja agendar mesmo assim?`,
+            () => salvarAgendamentoUI(true)
+          );
+          return;
+        }
+
         fecharFormAgenda();
         toast(res.criados > 1 ? `${res.criados} sessões agendadas!` : 'Sessão agendada!');
 
-        // Atualiza visualização para a data salva
         const [y, m] = payload.dataISO.split('-').map(Number);
         agendaAno = y;
         agendaMes = m;
