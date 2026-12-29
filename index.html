@@ -704,6 +704,7 @@
         </div>
 
         <button type="button" class="btn btn-outline" onclick="exportarCSVLivroCaixaUI()">Exportar CSV (Carnê-Leão)</button>
+        <div id="resultadoLivroCaixa" style="display:none;margin-top:10px;"></div>
       </div>
 
       <!-- FORMULÁRIO DE NOVA DESPESA -->
@@ -1520,6 +1521,9 @@
 
     async function carregarDespesasMesUI(usarLoader = true) {
       const comp = obterCompetenciaDespesaSelecionada();
+      const boxCsv = document.getElementById('resultadoLivroCaixa');
+      if (boxCsv) boxCsv.style.display = 'none';
+
       if (usarLoader) showLoader(true);
       try {
         const res = await chamarAPI('listarDespesasMes', { competencia: comp });
@@ -1646,6 +1650,13 @@
         a.href = url;
         a.download = res.nomeArquivo;
         a.click();
+
+        const box = document.getElementById('resultadoLivroCaixa');
+        box.style.display = 'block';
+        box.innerHTML = `<span class="badge badge-ok">CSV salvo (${res.quantidade} despesa(s))</span>
+          <div class="item-sub" style="margin-top:6px;">Arquivo: ${escaparHTML(res.nomeArquivo)}</div>
+          ${res.urlArquivo ? `<a class="btn btn-outline btn-sm" style="margin-top:8px;" href="${res.urlArquivo}" target="_blank">Abrir cópia no Drive</a>` : ''}`;
+
         toast(`CSV exportado (${res.quantidade} despesa(s))!`);
       } catch (err) {
         toast(err.message);
