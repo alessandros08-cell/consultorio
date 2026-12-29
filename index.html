@@ -347,6 +347,18 @@
         <button class="btn btn-primary btn-sm" onclick="mudarAba('lancar')">+ Lançar</button>
       </div>
 
+      <!-- AGENDA GOOGLE + WHATSAPP -->
+      <div id="cardAgenda" class="card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="item-title">Agenda</div>
+          <div style="display:flex;gap:6px;">
+            <button id="btnAgHoje" class="btn btn-primary btn-sm" onclick="carregarAgendaUI('hoje')">Hoje</button>
+            <button id="btnAgAmanha" class="btn btn-outline btn-sm" onclick="carregarAgendaUI('amanha')">Amanhã</button>
+          </div>
+        </div>
+        <div id="listaAgenda"></div>
+      </div>
+
       <div class="card">
         <div class="item-title" style="margin-bottom:8px;">Últimos lançamentos</div>
         <div id="listaLancamentos"></div>
@@ -531,7 +543,7 @@
   <script>
     let API_URL = localStorage.getItem('consultorio_api_url') || '';
     let PIN_SALVO = localStorage.getItem('consultorio_pin') || '';
-    let ESTADO = { pacientes: [], resumo: {}, valorPadrao: 200, competenciaAtual: '' };
+    let ESTADO = { pacientes: [], resumo: {}, agendaHoje: [], valorPadrao: 200, competenciaAtual: '' };
     let seletorInicializado = false;
     let acaoModalPendente = null;
     let seletorAtualId = null;
@@ -595,7 +607,6 @@
         localStorage.setItem('consultorio_api_url', API_URL);
         localStorage.removeItem('consultorio_pin');
         PIN_SALVO = '';
-        // Limpa a URL da barra de endereço
         window.history.replaceState({}, document.title, window.location.pathname);
         toast('Consultório conectado! Digite sua senha.');
       }
@@ -838,7 +849,7 @@
       document.querySelector(`nav button[data-tab="${nome}"]`).classList.add('active');
     }
 
-    async function recarregarTudo(ocultarLoginSeOk = false) {
+ async function recarregarTudo(ocultarLoginSeOk = false) {
       showLoader(true);
       try {
         const res = await chamarAPI('carregarInicial', { competencia: ESTADO.competenciaAtual || '' });
@@ -850,6 +861,15 @@
           seletorInicializado = true;
         }
         renderDashboard();
+
+        const temAgenda = Boolean(res.modulos && res.modulos.agenda);
+        document.getElementById('cardAgenda').style.display = temAgenda ? 'block' : 'none';
+        if (temAgenda) {
+          document.getElementById('btnAgHoje').className = 'btn btn-primary btn-sm';
+          document.getElementById('btnAgAmanha').className = 'btn btn-outline btn-sm';
+          renderAgenda(res.agendaHoje || [], 'hoje');
+        }
+
         renderSelectPacientes();
         renderPacientes();
         if (ocultarLoginSeOk) {
@@ -890,6 +910,51 @@
           </div>
         </div>
       `).join('');
+    }
+
+    /* Agenda Google + WhatsApp */
+    async function carregarAgendaUI(periodo) {
+      document.getElementById('btnAgHoje').className = periodo === 'hoje' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('btnAgAmanha').className = periodo === 'amanha' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      showLoader(true);
+      try {
+        const eventos = await chamarAPI('listarAgenda', { periodo });
+        renderAgenda(eventos, periodo);
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        showLoader(false);
+      }
+    }
+
+    function renderAgenda(eventos, periodo) {
+      const el = document.getElementById('listaAgenda');
+      if (!eventos || eventos.length === 0) {
+        el.innerHTML = `<div class="item-sub">Nenhum atendimento agendado para ${periodo === 'amanha' ? 'amanhã' : 'hoje'}.</div>`;
+        return;
+      }
+
+      el.innerHTML = eventos.map(ev => `
+        <div class="item">
+          <div>
+            <div class="item-title">${ev.horaInicio} • ${ev.nomePaciente || ev.titulo}</div>
+            <div class="item-sub">${ev.horaInicio} às ${ev.horaFim}${ev.idPaciente ? '' : ' • Não vinculado a paciente'}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${ev.linkWhatsApp ? `<a class="btn btn-outline btn-sm" href="${ev.linkWhatsApp}" target="_blank">WhatsApp</a>` : ''}
+            ${ev.idPaciente ? `<button class="btn btn-primary btn-sm" onclick="irParaLancamentoAgenda('${ev.idPaciente}', '${ev.valorCombinado}', '${ev.dataISO}')">Lançar</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function irParaLancamentoAgenda(idPaciente, valor, dataISO) {
+      mudarAba('lancar');
+      definirValorSeletor('lancPaciente', idPaciente);
+      document.getElementById('lancValor').value = valor || ESTADO.valorPadrao;
+      if (dataISO) document.getElementById('lancData').value = dataISO;
+      document.getElementById('boxWhatsApp').style.display = 'none';
+      toast('Dados da sessão preenchidos!');
     }
 
     function renderSelectPacientes() {
