@@ -132,6 +132,7 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-outline { background: var(--primary-light); color: var(--primary); }
+    .btn-danger-soft { background: #FED7D7; color: var(--danger); }
     .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; margin-top: 0; border-radius: 8px; }
 
     .item {
@@ -155,6 +156,111 @@
     .badge-ok { background: #E3F9E5; color: var(--success); }
     .badge-warn { background: #FEEBC8; color: var(--warning); }
     .badge-err { background: #FED7D7; color: var(--danger); }
+    .badge-info { background: var(--primary-light); color: var(--primary); }
+
+    /* Calendário Visual */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cal-nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-month-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 132px;
+      text-align: center;
+      text-transform: capitalize;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+    .cal-day.empty { cursor: default; }
+    .cal-day.today { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .cal-day.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+    .cal-day.selected .cal-dot { background: #fff; }
+
+    .ag-card {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .ag-card:last-child { border-bottom: none; }
+    .ag-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ag-time {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      margin-right: 6px;
+    }
+    .ag-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
 
     nav {
       position: fixed;
@@ -177,7 +283,7 @@
       align-items: center;
       gap: 3px;
       cursor: pointer;
-      padding: 4px 12px;
+      padding: 4px 8px;
     }
     nav button.active { color: var(--primary); }
     nav .icon { font-size: 20px; }
@@ -347,22 +453,86 @@
         <button class="btn btn-primary btn-sm" onclick="mudarAba('lancar')">+ Lançar</button>
       </div>
 
-      <!-- AGENDA GOOGLE + WHATSAPP -->
-      <div id="cardAgenda" class="card" style="display:none;">
+      <!-- RESUMO DA AGENDA DE HOJE (APENAS PACOTE COMPLETO) -->
+      <div id="cardAgendaInicio" class="card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div class="item-title">Agenda</div>
-          <div style="display:flex;gap:6px;">
-            <button id="btnAgHoje" class="btn btn-primary btn-sm" onclick="carregarAgendaUI('hoje')">Hoje</button>
-            <button id="btnAgAmanha" class="btn btn-outline btn-sm" onclick="carregarAgendaUI('amanha')">Amanhã</button>
-          </div>
+          <div class="item-title">Agenda de Hoje</div>
+          <button class="btn btn-outline btn-sm" onclick="mudarAba('agenda')">Ver calendário</button>
         </div>
-        <div id="listaAgenda"></div>
+        <div id="listaAgendaHoje"></div>
       </div>
 
       <div class="card">
         <div class="item-title" style="margin-bottom:8px;">Últimos lançamentos</div>
         <div id="listaLancamentos"></div>
       </div>
+    </section>
+
+    <!-- ABA AGENDA (PRÓPRIA - PACOTE COMPLETO) -->
+    <section id="tab-agenda" class="tab">
+      <div class="card">
+        <div class="cal-header">
+          <div class="cal-nav">
+            <button type="button" class="cal-nav-btn" onclick="mudarMesAgenda(-1)">‹</button>
+            <div class="cal-month-label" id="calMesLabel">Mês / Ano</div>
+            <button type="button" class="cal-nav-btn" onclick="mudarMesAgenda(1)">›</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="abrirFormAgenda()">+ Agendar</button>
+        </div>
+
+        <div class="cal-weekdays">
+          <div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <!-- FORMULÁRIO DE NOVO AGENDAMENTO -->
+      <div id="formAgendaCard" class="card" style="display:none;">
+        <div class="item-title" style="margin-bottom:4px;">Novo Agendamento</div>
+
+        <label>Paciente</label>
+        <input type="hidden" id="agPaciente" value="">
+        <button type="button" class="select-btn placeholder" id="btn_agPaciente" onclick="abrirSeletor('agPaciente')">
+          <span>Selecione um paciente...</span><span class="select-arrow">▼</span>
+        </button>
+
+        <div class="row-2">
+          <div>
+            <label>Data</label>
+            <input type="date" id="agData">
+          </div>
+          <div>
+            <label>Horário</label>
+            <input type="time" id="agHora" value="09:00">
+          </div>
+        </div>
+
+        <label>Repetir semanalmente</label>
+        <input type="hidden" id="agRepetir" value="1">
+        <button type="button" class="select-btn" id="btn_agRepetir" onclick="abrirSeletor('agRepetir')">
+          <span>Apenas esta data (1x)</span><span class="select-arrow">▼</span>
+        </button>
+
+        <label>Observação (opcional)</label>
+        <input type="text" id="agObs" placeholder="Ex: Presencial, Online, Primeira sessão...">
+
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" onclick="fecharFormAgenda()">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="salvarAgendamentoUI()">Salvar</button>
+        </div>
+      </div>
+
+      <!-- SESSÕES DO DIA SELECIONADO -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="item-title" id="tituloDiaAgenda">Atendimentos</div>
+          <span class="badge badge-info" id="badgeQtdDia">0</span>
+        </div>
+        <div id="listaAgendaDia"></div>
+      </div>
+
+      <!-- Campo oculto auxiliar para troca de status via Bottom-Sheet -->
+      <input type="hidden" id="agStatusEdit" value="Agendado">
     </section>
 
     <!-- ABA 2: LANÇAR -->
@@ -507,6 +677,7 @@
 
   <nav>
     <button class="active" data-tab="inicio" onclick="mudarAba('inicio')"><span class="icon">⌂</span>Início</button>
+    <button id="navAgenda" data-tab="agenda" style="display:none;" onclick="mudarAba('agenda')"><span class="icon">◷</span>Agenda</button>
     <button data-tab="lancar" onclick="mudarAba('lancar')"><span class="icon">＋</span>Lançar</button>
     <button data-tab="pacientes" onclick="mudarAba('pacientes')"><span class="icon">☺</span>Pacientes</button>
     <button data-tab="receita" onclick="mudarAba('receita')"><span class="icon">✓</span>Receita</button>
@@ -543,13 +714,52 @@
   <script>
     let API_URL = localStorage.getItem('consultorio_api_url') || '';
     let PIN_SALVO = localStorage.getItem('consultorio_pin') || '';
-    let ESTADO = { pacientes: [], resumo: {}, agendaHoje: [], valorPadrao: 200, competenciaAtual: '' };
+    let ESTADO = { pacientes: [], resumo: {}, agendaMes: [], modulos: {}, valorPadrao: 200, competenciaAtual: '' };
     let seletorInicializado = false;
     let acaoModalPendente = null;
     let seletorAtualId = null;
 
+    // Estado do Calendário da Agenda Própria
+    const HOJE_DATE = new Date();
+    const HOJE_ISO = formatarDataISO(HOJE_DATE);
+    let agendaAno = HOJE_DATE.getFullYear();
+    let agendaMes = HOJE_DATE.getMonth() + 1; // 1..12
+    let agendaDiaSelecionado = HOJE_ISO;
+    let agendaEventosAtual = [];
+    let agendaEventosMesCorrente = [];
+    let idAgendamentoStatusAlvo = '';
+
+    const NOMES_MESES = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+    const NOMES_DIAS_SEMANA = [
+      'Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'
+    ];
+
     const OPCOES_SELETORES = {
       lancPaciente: { titulo: 'Selecionar Paciente', opcoes: [], onChange: preencherValorPaciente },
+      agPaciente: { titulo: 'Selecionar Paciente', opcoes: [] },
+      agRepetir: {
+        titulo: 'Repetição Semanal',
+        opcoes: [
+          { value: '1', label: 'Apenas esta data (1x)' },
+          { value: '2', label: '2 semanas seguidas' },
+          { value: '4', label: '4 semanas (1 mês)' },
+          { value: '8', label: '8 semanas (2 meses)' },
+          { value: '12', label: '12 semanas (3 meses)' }
+        ]
+      },
+      agStatusEdit: {
+        titulo: 'Alterar Status',
+        opcoes: [
+          { value: 'Agendado', label: 'Agendado' },
+          { value: 'Confirmado', label: 'Confirmado' },
+          { value: 'Realizado', label: 'Realizado' },
+          { value: 'Faltou', label: 'Faltou' }
+        ],
+        onChange: salvarStatusAgendamentoUI
+      },
       lancForma: {
         titulo: 'Forma de Pagamento',
         opcoes: [
@@ -588,8 +798,24 @@
       recAno: { titulo: 'Selecionar Ano', opcoes: [] }
     };
 
+    function formatarDataISO(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function escaparHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     window.onload = () => {
-      document.getElementById('lancData').value = new Date().toISOString().split('T')[0];
+      document.getElementById('lancData').value = HOJE_ISO;
+      document.getElementById('agData').value = HOJE_ISO;
       popularAnosSeletor();
 
       const params = new URLSearchParams(window.location.search);
@@ -730,8 +956,9 @@
     function definirValorSeletor(id, valor, textoFallback) {
       const input = document.getElementById(id);
       const btn = document.getElementById('btn_' + id);
-      if (!input || !btn) return;
+      if (!input) return;
       input.value = valor;
+      if (!btn) return;
 
       const cfg = OPCOES_SELETORES[id];
       const achado = cfg && cfg.opcoes ? cfg.opcoes.find(o => o.value === String(valor)) : null;
@@ -777,7 +1004,7 @@
       lista.innerHTML = opcoes.map(o => {
         const sel = String(o.value) === String(valorAtual);
         return `<button type="button" class="sheet-option ${sel ? 'selected' : ''}" onclick="selecionarOpcao('${o.value.replace(/'/g, "\\'")}')">
-          <span>${o.label}</span>${sel ? '<span>✓</span>' : ''}
+          <span>${escaparHTML(o.label)}</span>${sel ? '<span>✓</span>' : ''}
         </button>`;
       }).join('');
     }
@@ -846,10 +1073,11 @@
       document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + nome).classList.add('active');
-      document.querySelector(`nav button[data-tab="${nome}"]`).classList.add('active');
+      const navBtn = document.querySelector(`nav button[data-tab="${nome}"]`);
+      if (navBtn) navBtn.classList.add('active');
     }
 
- async function recarregarTudo(ocultarLoginSeOk = false) {
+    async function recarregarTudo(ocultarLoginSeOk = false) {
       showLoader(true);
       try {
         const res = await chamarAPI('carregarInicial', { competencia: ESTADO.competenciaAtual || '' });
@@ -860,18 +1088,31 @@
           definirSeletorCompetencia(res.competenciaAtual);
           seletorInicializado = true;
         }
+
         renderDashboard();
-
-        const temAgenda = Boolean(res.modulos && res.modulos.agenda);
-        document.getElementById('cardAgenda').style.display = temAgenda ? 'block' : 'none';
-        if (temAgenda) {
-          document.getElementById('btnAgHoje').className = 'btn btn-primary btn-sm';
-          document.getElementById('btnAgAmanha').className = 'btn btn-outline btn-sm';
-          renderAgenda(res.agendaHoje || [], 'hoje');
-        }
-
         renderSelectPacientes();
         renderPacientes();
+
+        // Controle automático do módulo de Agenda Própria (Essencial vs. Completo)
+        const temAgenda = Boolean(res.modulos && res.modulos.agenda);
+        document.getElementById('navAgenda').style.display = temAgenda ? 'flex' : 'none';
+        document.getElementById('cardAgendaInicio').style.display = temAgenda ? 'block' : 'none';
+
+        if (temAgenda) {
+          agendaEventosMesCorrente = res.agendaMes || [];
+          renderAgendaHojeInicio();
+
+          const mesCorrenteNum = HOJE_DATE.getMonth() + 1;
+          const anoCorrenteNum = HOJE_DATE.getFullYear();
+          if (agendaMes === mesCorrenteNum && agendaAno === anoCorrenteNum) {
+            agendaEventosAtual = agendaEventosMesCorrente;
+            renderCalendario();
+            renderAgendaDia();
+          } else {
+            await carregarAgendaMesUI(false);
+          }
+        }
+
         if (ocultarLoginSeOk) {
           document.getElementById('telaLogin').style.display = 'none';
         }
@@ -899,8 +1140,8 @@
       el.innerHTML = r.lancamentos.map(l => `
         <div class="item">
           <div>
-            <div class="item-title">${l.nomePaciente}</div>
-            <div class="item-sub">${l.dataPagamento} • ${l.formaPagamento} • ${l.qtdSessoes} sess.</div>
+            <div class="item-title">${escaparHTML(l.nomePaciente)}</div>
+            <div class="item-sub">${l.dataPagamento} • ${escaparHTML(l.formaPagamento)} • ${l.qtdSessoes} sess.</div>
           </div>
           <div style="text-align:right;">
             <div class="item-title">${moeda(l.valorRecebido)}</div>
@@ -912,14 +1153,182 @@
       `).join('');
     }
 
-    /* Agenda Google + WhatsApp */
-    async function carregarAgendaUI(periodo) {
-      document.getElementById('btnAgHoje').className = periodo === 'hoje' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-      document.getElementById('btnAgAmanha').className = periodo === 'amanha' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    /* =====================================================================
+     * AGENDA PRÓPRIA (CALENDÁRIO VISUAL + RECORRÊNCIA + WHATSAPP)
+     * ===================================================================== */
+    function classeBadgeStatusAgenda(status) {
+      if (status === 'Confirmado' || status === 'Realizado') return 'badge-ok';
+      if (status === 'Faltou') return 'badge-err';
+      return 'badge-info';
+    }
+
+    function renderAgendaHojeInicio() {
+      const el = document.getElementById('listaAgendaHoje');
+      const hojeLista = agendaEventosMesCorrente.filter(ev => ev.dataISO === HOJE_ISO);
+
+      if (!hojeLista.length) {
+        el.innerHTML = '<div class="item-sub">Nenhum atendimento agendado para hoje.</div>';
+        return;
+      }
+
+      el.innerHTML = hojeLista.map(ev => `
+        <div class="item">
+          <div>
+            <div class="item-title"><span class="ag-time">${ev.hora}</span>${escaparHTML(ev.nomePaciente)}</div>
+            <div class="item-sub"><span class="badge ${classeBadgeStatusAgenda(ev.status)}">${ev.status}</span>${ev.observacao ? ' • ' + escaparHTML(ev.observacao) : ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${ev.linkWhatsApp ? `<a class="btn btn-outline btn-sm" href="${ev.linkWhatsApp}" target="_blank">WhatsApp</a>` : ''}
+            <button class="btn btn-primary btn-sm" onclick="irParaLancamentoAgenda('${ev.idPaciente}', '${ev.valorCombinado}', '${ev.dataISO}')">Lançar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCalendario() {
+      document.getElementById('calMesLabel').textContent = `${NOMES_MESES[agendaMes - 1]} ${agendaAno}`;
+
+      // Mapeia dias do mês que possuem ao menos 1 atendimento
+      const diasComEventos = new Set(agendaEventosAtual.map(ev => ev.dataISO));
+
+      const primeiroDiaSemana = new Date(agendaAno, agendaMes - 1, 1).getDay(); // 0=Dom
+      const totalDiasMes = new Date(agendaAno, agendaMes, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < primeiroDiaSemana; i++) {
+        html += '<div class="cal-day empty"></div>';
+      }
+
+      for (let d = 1; d <= totalDiasMes; d++) {
+        const iso = `${agendaAno}-${String(agendaMes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = iso === HOJE_ISO;
+        const isSelected = iso === agendaDiaSelecionado;
+        const temEvento = diasComEventos.has(iso);
+
+        const classes = ['cal-day'];
+        if (isToday) classes.push('today');
+        if (isSelected) classes.push('selected');
+
+        html += `<button type="button" class="${classes.join(' ')}" onclick="selecionarDiaAgenda('${iso}')">
+          <span>${d}</span>
+          ${temEvento ? '<span class="cal-dot"></span>' : '<span style="height:5px;"></span>'}
+        </button>`;
+      }
+
+      document.getElementById('calGrid').innerHTML = html;
+    }
+
+    function selecionarDiaAgenda(iso) {
+      agendaDiaSelecionado = iso;
+      document.getElementById('agData').value = iso;
+      renderCalendario();
+      renderAgendaDia();
+    }
+
+    function renderAgendaDia() {
+      const [y, m, d] = agendaDiaSelecionado.split('-').map(Number);
+      const dt = new Date(y, m - 1, d, 12, 0, 0);
+      const diaSem = NOMES_DIAS_SEMANA[dt.getDay()];
+      document.getElementById('tituloDiaAgenda').textContent = `${diaSem}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+
+      const doDia = agendaEventosAtual.filter(ev => ev.dataISO === agendaDiaSelecionado);
+      document.getElementById('badgeQtdDia').textContent = `${doDia.length} ${doDia.length === 1 ? 'sessão' : 'sessões'}`;
+
+      const el = document.getElementById('listaAgendaDia');
+      if (!doDia.length) {
+        el.innerHTML = '<div class="item-sub">Nenhum atendimento neste dia. Toque em <b>+ Agendar</b> para adicionar.</div>';
+        return;
+      }
+
+      el.innerHTML = doDia.map(ev => `
+        <div class="ag-card">
+          <div class="ag-top">
+            <div>
+              <div class="item-title"><span class="ag-time">${ev.hora}</span>${escaparHTML(ev.nomePaciente)}</div>
+              ${ev.observacao ? `<div class="item-sub" style="margin-top:4px;">${escaparHTML(ev.observacao)}</div>` : ''}
+            </div>
+            <span class="badge ${classeBadgeStatusAgenda(ev.status)}" style="cursor:pointer;" onclick="abrirSeletorStatusAgenda('${ev.id}', '${ev.status}')">${ev.status} ▾</span>
+          </div>
+          <div class="ag-actions">
+            ${ev.linkWhatsApp ? `<a class="btn btn-outline btn-sm" href="${ev.linkWhatsApp}" target="_blank">WhatsApp</a>` : ''}
+            <button type="button" class="btn btn-primary btn-sm" onclick="irParaLancamentoAgenda('${ev.idPaciente}', '${ev.valorCombinado}', '${ev.dataISO}')">Lançar</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="abrirSeletorStatusAgenda('${ev.id}', '${ev.status}')">Status</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmarExclusaoAgendamento('${ev.id}', '${escaparHTML(ev.nomePaciente).replace(/'/g, "\\'")}', '${ev.hora}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function mudarMesAgenda(delta) {
+      agendaMes += delta;
+      if (agendaMes < 1) { agendaMes = 12; agendaAno--; }
+      if (agendaMes > 12) { agendaMes = 1; agendaAno++; }
+
+      const isMesHoje = (agendaAno === HOJE_DATE.getFullYear() && agendaMes === HOJE_DATE.getMonth() + 1);
+      agendaDiaSelecionado = isMesHoje
+        ? HOJE_ISO
+        : `${agendaAno}-${String(agendaMes).padStart(2, '0')}-01`;
+
+      await carregarAgendaMesUI(true);
+    }
+
+    async function carregarAgendaMesUI(usarLoader = true) {
+      const mesAnoStr = `${String(agendaMes).padStart(2, '0')}/${agendaAno}`;
+      if (usarLoader) showLoader(true);
+      try {
+        const lista = await chamarAPI('listarAgendaMes', { mesAno: mesAnoStr });
+        agendaEventosAtual = lista || [];
+
+        if (agendaAno === HOJE_DATE.getFullYear() && agendaMes === HOJE_DATE.getMonth() + 1) {
+          agendaEventosMesCorrente = agendaEventosAtual;
+          renderAgendaHojeInicio();
+        }
+
+        renderCalendario();
+        renderAgendaDia();
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        if (usarLoader) showLoader(false);
+      }
+    }
+
+    function abrirFormAgenda() {
+      definirValorSeletor('agPaciente', '', 'Selecione um paciente...');
+      document.getElementById('agData').value = agendaDiaSelecionado || HOJE_ISO;
+      document.getElementById('agHora').value = '09:00';
+      definirValorSeletor('agRepetir', '1');
+      document.getElementById('agObs').value = '';
+      document.getElementById('formAgendaCard').style.display = 'block';
+    }
+
+    function fecharFormAgenda() {
+      document.getElementById('formAgendaCard').style.display = 'none';
+    }
+
+    async function salvarAgendamentoUI() {
+      const payload = {
+        idPaciente: document.getElementById('agPaciente').value,
+        dataISO: document.getElementById('agData').value,
+        hora: document.getElementById('agHora').value,
+        repetirSemanas: document.getElementById('agRepetir').value,
+        observacao: document.getElementById('agObs').value
+      };
+      if (!payload.idPaciente) return toast('Selecione um paciente.');
+      if (!payload.dataISO || !payload.hora) return toast('Informe data e horário.');
+
       showLoader(true);
       try {
-        const eventos = await chamarAPI('listarAgenda', { periodo });
-        renderAgenda(eventos, periodo);
+        const res = await chamarAPI('salvarAgendamento', payload);
+        fecharFormAgenda();
+        toast(res.criados > 1 ? `${res.criados} sessões agendadas!` : 'Sessão agendada!');
+
+        // Atualiza visualização para a data salva
+        const [y, m] = payload.dataISO.split('-').map(Number);
+        agendaAno = y;
+        agendaMes = m;
+        agendaDiaSelecionado = payload.dataISO;
+        await carregarAgendaMesUI(false);
       } catch (err) {
         toast(err.message);
       } finally {
@@ -927,25 +1336,48 @@
       }
     }
 
-    function renderAgenda(eventos, periodo) {
-      const el = document.getElementById('listaAgenda');
-      if (!eventos || eventos.length === 0) {
-        el.innerHTML = `<div class="item-sub">Nenhum atendimento agendado para ${periodo === 'amanha' ? 'amanhã' : 'hoje'}.</div>`;
-        return;
-      }
+    function abrirSeletorStatusAgenda(idAgendamento, statusAtual) {
+      idAgendamentoStatusAlvo = idAgendamento;
+      document.getElementById('agStatusEdit').value = statusAtual;
+      abrirSeletor('agStatusEdit');
+    }
 
-      el.innerHTML = eventos.map(ev => `
-        <div class="item">
-          <div>
-            <div class="item-title">${ev.horaInicio} • ${ev.nomePaciente || ev.titulo}</div>
-            <div class="item-sub">${ev.horaInicio} às ${ev.horaFim}${ev.idPaciente ? '' : ' • Não vinculado a paciente'}</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            ${ev.linkWhatsApp ? `<a class="btn btn-outline btn-sm" href="${ev.linkWhatsApp}" target="_blank">WhatsApp</a>` : ''}
-            ${ev.idPaciente ? `<button class="btn btn-primary btn-sm" onclick="irParaLancamentoAgenda('${ev.idPaciente}', '${ev.valorCombinado}', '${ev.dataISO}')">Lançar</button>` : ''}
-          </div>
-        </div>
-      `).join('');
+    async function salvarStatusAgendamentoUI() {
+      const novoStatus = document.getElementById('agStatusEdit').value;
+      if (!idAgendamentoStatusAlvo || !novoStatus) return;
+
+      showLoader(true);
+      try {
+        await chamarAPI('atualizarStatusAgendamento', {
+          idAgendamento: idAgendamentoStatusAlvo,
+          status: novoStatus
+        });
+        toast(`Status atualizado: ${novoStatus}`);
+        await carregarAgendaMesUI(false);
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        showLoader(false);
+      }
+    }
+
+    function confirmarExclusaoAgendamento(idAgendamento, nomePaciente, hora) {
+      abrirModalConfirm(
+        'Excluir agendamento',
+        `Remover a sessão de ${nomePaciente} às ${hora}?`,
+        async () => {
+          showLoader(true);
+          try {
+            await chamarAPI('excluirAgendamento', { idAgendamento });
+            toast('Agendamento removido.');
+            await carregarAgendaMesUI(false);
+          } catch (err) {
+            toast(err.message);
+          } finally {
+            showLoader(false);
+          }
+        }
+      );
     }
 
     function irParaLancamentoAgenda(idPaciente, valor, dataISO) {
@@ -957,11 +1389,17 @@
       toast('Dados da sessão preenchidos!');
     }
 
+    /* =====================================================================
+     * PACIENTES, LANÇAMENTOS E RECEITA SAÚDE
+     * ===================================================================== */
     function renderSelectPacientes() {
       const ativos = ESTADO.pacientes.filter(p => p.status === 'Ativo');
-      OPCOES_SELETORES.lancPaciente.opcoes = ativos.map(p => ({ value: p.id, label: p.nome }));
-      const atual = document.getElementById('lancPaciente').value;
-      definirValorSeletor('lancPaciente', atual, 'Selecione um paciente...');
+      const opcoes = ativos.map(p => ({ value: p.id, label: p.nome }));
+      OPCOES_SELETORES.lancPaciente.opcoes = opcoes;
+      OPCOES_SELETORES.agPaciente.opcoes = opcoes;
+
+      const atualLanc = document.getElementById('lancPaciente').value;
+      definirValorSeletor('lancPaciente', atualLanc, 'Selecione um paciente...');
     }
 
     function preencherValorPaciente() {
@@ -1021,7 +1459,7 @@
       el.innerHTML = filtrados.map(p => `
         <div class="item">
           <div>
-            <div class="item-title">${p.nome}</div>
+            <div class="item-title">${escaparHTML(p.nome)}</div>
             <div class="item-sub">${moeda(p.valorCombinado)} • ${p.cpfValido ? '<span class="badge badge-ok">CPF OK</span>' : '<span class="badge badge-warn">CPF pendente</span>'}</div>
           </div>
           <button class="btn btn-outline btn-sm" onclick='editarPaciente(${JSON.stringify(p)})'>Editar</button>
@@ -1097,7 +1535,7 @@
             <p style="margin-top:8px;font-size:14px;"><b>${res.totalValidos}</b> lançamentos válidos (${moeda(res.valorTotalValido)}).<br>Pendentes de emissão: <b>${res.pendentesEmissao}</b>.</p>`;
         } else {
           box.innerHTML = `<span class="badge badge-err">${res.erros.length} pendência(s) em ${res.competencia}</span>` +
-            res.erros.map(e => `<div class="item-sub" style="margin-top:6px;">• <b>${e.paciente}</b> (linha ${e.linha}): ${e.motivos}</div>`).join('');
+            res.erros.map(e => `<div class="item-sub" style="margin-top:6px;">• <b>${escaparHTML(e.paciente)}</b> (linha ${e.linha}): ${escaparHTML(e.motivos)}</div>`).join('');
         }
       } catch (err) {
         toast(err.message);
@@ -1121,7 +1559,7 @@
         const box = document.getElementById('resultadoReceita');
         box.style.display = 'block';
         box.innerHTML = `<span class="badge badge-ok">CSV Gerado (${res.quantidade} itens)</span>
-          <p style="margin-top:8px;font-size:13px;">Arquivo: ${res.nomeArquivo}</p>
+          <p style="margin-top:8px;font-size:13px;">Arquivo: ${escaparHTML(res.nomeArquivo)}</p>
           ${res.urlArquivo ? `<a class="btn btn-outline btn-sm" style="margin-top:8px;" href="${res.urlArquivo}" target="_blank">Abrir cópia no Drive</a>` : ''}`;
       } catch (err) {
         toast(err.message);
