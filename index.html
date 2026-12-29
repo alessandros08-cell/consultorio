@@ -637,6 +637,12 @@
           <button class="btn btn-primary btn-sm" onclick="abrirFormPaciente()">+ Novo</button>
         </div>
         <input type="search" id="buscaPaciente" placeholder="Buscar por nome..." oninput="renderPacientes()">
+
+        <!-- ENVIO RÁPIDO DA PRÉ-CONSULTA / ANAMNESE (PACOTE COMPLETO) -->
+        <div id="boxLinkAnamnese" style="display:none;margin-top:10px;gap:8px;" class="row-2">
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="copiarLinkAnamnese()">Copiar Pré-Consulta</button>
+          <a id="btnWhatsAnamnese" class="btn btn-primary btn-sm" style="width:100%;" target="_blank">Enviar WhatsApp</a>
+        </div>
       </div>
 
       <div id="formPacienteCard" class="card" style="display:none;">
@@ -777,7 +783,7 @@
   <script>
     let API_URL = localStorage.getItem('consultorio_api_url') || '';
     let PIN_SALVO = localStorage.getItem('consultorio_pin') || '';
-    let ESTADO = { pacientes: [], resumo: {}, agendaMes: [], modulos: {}, valorPadrao: 200, competenciaAtual: '' };
+    let ESTADO = { pacientes: [], resumo: {}, agendaMes: [], modulos: {}, linkAnamnese: '', valorPadrao: 200, competenciaAtual: '' };
     let seletorInicializado = false;
     let acaoModalPendente = null;
     let seletorAtualId = null;
@@ -1223,6 +1229,17 @@
           }
         }
 
+        // Controle automático do módulo de Pré-Consulta / Anamnese (Pacote Completo)
+        const linkAnam = (res.modulos && res.modulos.anamnese && res.linkAnamnese) ? res.linkAnamnese : '';
+        const boxAnam = document.getElementById('boxLinkAnamnese');
+        if (linkAnam) {
+          boxAnam.style.display = 'grid';
+          const msgAnam = `Olá! Antes da nossa primeira conversa, por favor preencha este breve formulário de pré-consulta:\n${linkAnam}`;
+          document.getElementById('btnWhatsAnamnese').href = `https://wa.me/?text=${encodeURIComponent(msgAnam)}`;
+        } else {
+          boxAnam.style.display = 'none';
+        }
+
         if (ocultarLoginSeOk) {
           document.getElementById('telaLogin').style.display = 'none';
         }
@@ -1512,8 +1529,13 @@
     }
 
     /* =====================================================================
-     * PACIENTES, LANÇAMENTOS E RECEITA SAÚDE
+     * PACIENTES, ANAMNESE, LANÇAMENTOS E RECEITA SAÚDE
      * ===================================================================== */
+    function copiarLinkAnamnese() {
+      if (!ESTADO.linkAnamnese) return toast('Link do formulário não configurado.');
+      navigator.clipboard.writeText(ESTADO.linkAnamnese).then(() => toast('Link da Pré-Consulta copiado!'));
+    }
+
     function renderSelectPacientes() {
       const ativos = ESTADO.pacientes.filter(p => p.status === 'Ativo');
       const opcoes = ativos.map(p => ({ value: p.id, label: p.nome }));
