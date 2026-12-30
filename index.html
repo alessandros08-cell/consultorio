@@ -159,6 +159,15 @@
     .badge-err { background: #FED7D7; color: var(--danger); }
     .badge-info { background: var(--primary-light); color: var(--primary); }
 
+    /* Alternância de sub-abas no painel de Documentos */
+    .doc-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 4px;
+    }
+    .doc-switch .btn { margin-top: 0; padding: 9px 8px; font-size: 13px; }
+
     /* Resumo por categoria (Livro-Caixa) */
     .cat-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .cat-row {
@@ -582,7 +591,7 @@
           <div>
             <label>Horário</label>
             <input type="hidden" id="agHora" value="09:00">
-            <button type="button" class="select-btn" id="btn_agHora" onclick="abrirSeletorHorario()">
+            <button type="button" class="select-btn" id="btn_agHora" onclick="abrirSeletorHorario('agHora')">
               <span>09:00</span><span class="select-arrow">▼</span>
             </button>
           </div>
@@ -612,7 +621,6 @@
         <div id="listaAgendaDia"></div>
       </div>
 
-      <!-- Campo oculto auxiliar para troca de status via Bottom-Sheet -->
       <input type="hidden" id="agStatusEdit" value="Agendado">
     </section>
 
@@ -789,6 +797,95 @@
         </div>
       </div>
 
+      <!-- PAINEL DE DOCUMENTOS EM PDF (DECLARAÇÃO + CONTRATO) -->
+      <div id="formDocsCard" class="card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="item-title">Documentos em PDF</div>
+            <div class="item-sub" id="docNomePaciente">Paciente</div>
+          </div>
+          <button type="button" class="sheet-close" onclick="fecharFormDocs()">Fechar</button>
+        </div>
+        <input type="hidden" id="docPacienteId">
+
+        <div class="doc-switch">
+          <button type="button" id="btnDocTabDeclaracao" class="btn btn-primary" onclick="alternarAbaDoc('declaracao')">Declaração</button>
+          <button type="button" id="btnDocTabContrato" class="btn btn-outline" onclick="alternarAbaDoc('contrato')">Contrato</button>
+        </div>
+
+        <!-- SUB-PAINEL: DECLARAÇÃO DE COMPARECIMENTO -->
+        <div id="painelDocDeclaracao">
+          <label>Data do atendimento</label>
+          <input type="date" id="docDecData">
+
+          <div class="row-2">
+            <div>
+              <label>Início</label>
+              <input type="hidden" id="docHoraInicio" value="09:00">
+              <button type="button" class="select-btn" id="btn_docHoraInicio" onclick="abrirSeletorHorario('docHoraInicio')">
+                <span>09:00</span><span class="select-arrow">▼</span>
+              </button>
+            </div>
+            <div>
+              <label>Término</label>
+              <input type="hidden" id="docHoraFim" value="09:50">
+              <button type="button" class="select-btn" id="btn_docHoraFim" onclick="abrirSeletorHorario('docHoraFim')">
+                <span>09:50</span><span class="select-arrow">▼</span>
+              </button>
+            </div>
+          </div>
+
+          <label>Observação (opcional)</label>
+          <input type="text" id="docDecObs" placeholder="Ex: Compareceu acompanhado(a)...">
+
+          <button type="button" class="btn btn-primary" onclick="gerarDeclaracaoUI()">Gerar Declaração (PDF)</button>
+        </div>
+
+        <!-- SUB-PAINEL: CONTRATO TERAPÊUTICO -->
+        <div id="painelDocContrato" style="display:none;">
+          <div class="row-2">
+            <div>
+              <label>Valor da sessão (R$)</label>
+              <input type="number" step="0.01" id="docConValor" placeholder="200.00">
+            </div>
+            <div>
+              <label>Modalidade</label>
+              <input type="hidden" id="docConModalidade" value="Presencial">
+              <button type="button" class="select-btn" id="btn_docConModalidade" onclick="abrirSeletor('docConModalidade')">
+                <span>Presencial</span><span class="select-arrow">▼</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label>Frequência</label>
+              <input type="hidden" id="docConFrequencia" value="Semanal">
+              <button type="button" class="select-btn" id="btn_docConFrequencia" onclick="abrirSeletor('docConFrequencia')">
+                <span>Semanal</span><span class="select-arrow">▼</span>
+              </button>
+            </div>
+            <div>
+              <label>Duração</label>
+              <input type="hidden" id="docConDuracao" value="50">
+              <button type="button" class="select-btn" id="btn_docConDuracao" onclick="abrirSeletor('docConDuracao')">
+                <span>50 minutos</span><span class="select-arrow">▼</span>
+              </button>
+            </div>
+          </div>
+
+          <label>Antecedência p/ cancelamento</label>
+          <input type="hidden" id="docConCancelamento" value="24">
+          <button type="button" class="select-btn" id="btn_docConCancelamento" onclick="abrirSeletor('docConCancelamento')">
+            <span>24 horas</span><span class="select-arrow">▼</span>
+          </button>
+
+          <button type="button" class="btn btn-primary" onclick="gerarContratoUI()">Gerar Contrato (PDF)</button>
+        </div>
+
+        <div id="resultadoDoc" style="display:none;margin-top:12px;"></div>
+      </div>
+
       <div id="formPacienteCard" class="card" style="display:none;">
         <div class="item-title" id="tituloFormPac">Novo Paciente</div>
         <input type="hidden" id="pacId">
@@ -904,7 +1001,7 @@
     </div>
   </div>
 
-  <!-- Bottom-Sheet de Horário Personalizado -->
+  <!-- Bottom-Sheet de Horário Personalizado (Agenda + Declaração) -->
   <div id="timePickerSheet" class="sheet-overlay" onclick="if(event.target.id==='timePickerSheet') fecharSeletorHorario()">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -916,7 +1013,7 @@
         <div id="timeGrid" class="time-grid"></div>
       </div>
       <div class="time-custom-row">
-        <input type="tel" id="inputHoraManual" maxlength="5" placeholder="Outro (ex: 08:15)" oninput="this.value = mascaraHora(this.value)">
+        <input type="tel" id="inputHoraManual" maxlength="5" placeholder="Outro (ex: 09:50)" oninput="this.value = mascaraHora(this.value)">
         <button type="button" class="btn btn-primary" onclick="aplicarHoraManual()">Usar</button>
       </div>
     </div>
@@ -932,6 +1029,7 @@
     let seletorInicializado = false;
     let acaoModalPendente = null;
     let seletorAtualId = null;
+    let campoHoraAlvoId = 'agHora';
 
     // Estado do Calendário da Agenda Própria
     const HOJE_DATE = new Date();
@@ -1012,6 +1110,41 @@
         ],
         onChange: togglePagador
       },
+      docConModalidade: {
+        titulo: 'Modalidade do Atendimento',
+        opcoes: [
+          { value: 'Presencial', label: 'Presencial' },
+          { value: 'Online', label: 'Online' },
+          { value: 'Híbrido (Presencial/Online)', label: 'Híbrido' }
+        ]
+      },
+      docConFrequencia: {
+        titulo: 'Frequência das Sessões',
+        opcoes: [
+          { value: 'Semanal', label: 'Semanal' },
+          { value: 'Quinzenal', label: 'Quinzenal' },
+          { value: 'Mensal', label: 'Mensal' },
+          { value: 'Conforme agendamento', label: 'Conforme agendamento' }
+        ]
+      },
+      docConDuracao: {
+        titulo: 'Duração da Sessão',
+        opcoes: [
+          { value: '30', label: '30 minutos' },
+          { value: '45', label: '45 minutos' },
+          { value: '50', label: '50 minutos' },
+          { value: '60', label: '60 minutos' },
+          { value: '90', label: '90 minutos' }
+        ]
+      },
+      docConCancelamento: {
+        titulo: 'Antecedência de Cancelamento',
+        opcoes: [
+          { value: '12', label: '12 horas' },
+          { value: '24', label: '24 horas' },
+          { value: '48', label: '48 horas' }
+        ]
+      },
       recMes: { titulo: 'Selecionar Mês', opcoes: OPCOES_MESES },
       recAno: { titulo: 'Selecionar Ano', opcoes: [] },
       despMes: { titulo: 'Mês do Livro-Caixa', opcoes: OPCOES_MESES, onChange: () => carregarDespesasMesUI(true) },
@@ -1069,6 +1202,7 @@
       document.getElementById('lancData').value = HOJE_ISO;
       document.getElementById('agData').value = HOJE_ISO;
       document.getElementById('despData').value = HOJE_ISO;
+      document.getElementById('docDecData').value = HOJE_ISO;
       popularAnosSeletor();
 
       const params = new URLSearchParams(window.location.search);
@@ -1270,14 +1404,17 @@
       if (cfg && typeof cfg.onChange === 'function') cfg.onChange();
     }
 
-    /* Seletor de Horário Personalizado */
-    function definirHoraAgenda(horaStr) {
-      document.getElementById('agHora').value = horaStr;
-      document.getElementById('btn_agHora').querySelector('span').textContent = horaStr;
+    /* Seletor de Horário Personalizado (compartilhado entre Agenda e Declaração) */
+    function definirHoraCampo(campoId, horaStr) {
+      const input = document.getElementById(campoId);
+      const btn = document.getElementById('btn_' + campoId);
+      if (input) input.value = horaStr;
+      if (btn) btn.querySelector('span').textContent = horaStr;
     }
 
-    function abrirSeletorHorario() {
-      const atual = document.getElementById('agHora').value || '09:00';
+    function abrirSeletorHorario(campoId = 'agHora') {
+      campoHoraAlvoId = campoId;
+      const atual = (document.getElementById(campoId) || {}).value || '09:00';
       document.getElementById('inputHoraManual').value = '';
       document.getElementById('timeGrid').innerHTML = HORARIOS_GRADE.map(h => `
         <button type="button" class="time-slot ${h === atual ? 'selected' : ''}" onclick="escolherHorarioGrade('${h}')">${h}</button>
@@ -1290,7 +1427,7 @@
     }
 
     function escolherHorarioGrade(horaStr) {
-      definirHoraAgenda(horaStr);
+      definirHoraCampo(campoHoraAlvoId, horaStr);
       fecharSeletorHorario();
     }
 
@@ -1306,7 +1443,7 @@
       if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) {
         return toast('Informe um horário válido entre 00:00 e 23:59.');
       }
-      definirHoraAgenda(val);
+      definirHoraCampo(campoHoraAlvoId, val);
       fecharSeletorHorario();
     }
 
@@ -1480,6 +1617,101 @@
           </div>
         </div>
       `).join('');
+    }
+
+    /* =====================================================================
+     * DOCUMENTOS EM PDF (DECLARAÇÃO DE COMPARECIMENTO + CONTRATO)
+     * ===================================================================== */
+    function abrirFormDocs(p) {
+      fecharFormPaciente();
+      document.getElementById('docPacienteId').value = p.id;
+      document.getElementById('docNomePaciente').textContent = p.nome;
+      document.getElementById('docDecData').value = HOJE_ISO;
+      definirHoraCampo('docHoraInicio', '09:00');
+      definirHoraCampo('docHoraFim', '09:50');
+      document.getElementById('docDecObs').value = '';
+
+      document.getElementById('docConValor').value = p.valorCombinado || ESTADO.valorPadrao;
+      definirValorSeletor('docConModalidade', 'Presencial');
+      definirValorSeletor('docConFrequencia', 'Semanal');
+      definirValorSeletor('docConDuracao', '50');
+      definirValorSeletor('docConCancelamento', '24');
+
+      document.getElementById('resultadoDoc').style.display = 'none';
+      alternarAbaDoc('declaracao');
+      const card = document.getElementById('formDocsCard');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function fecharFormDocs() {
+      document.getElementById('formDocsCard').style.display = 'none';
+    }
+
+    function alternarAbaDoc(tipo) {
+      const isDec = tipo === 'declaracao';
+      document.getElementById('painelDocDeclaracao').style.display = isDec ? 'block' : 'none';
+      document.getElementById('painelDocContrato').style.display = isDec ? 'none' : 'block';
+      document.getElementById('btnDocTabDeclaracao').className = isDec ? 'btn btn-primary' : 'btn btn-outline';
+      document.getElementById('btnDocTabContrato').className = isDec ? 'btn btn-outline' : 'btn btn-primary';
+      document.getElementById('resultadoDoc').style.display = 'none';
+    }
+
+    function mostrarResultadoDoc(titulo, res) {
+      const box = document.getElementById('resultadoDoc');
+      box.style.display = 'block';
+      box.innerHTML = `<span class="badge badge-ok">${escaparHTML(titulo)} salvo no Drive</span>
+        <div class="item-sub" style="margin-top:6px;">${escaparHTML(res.nomeArquivo)}</div>
+        <div class="row-2" style="margin-top:10px;">
+          <a class="btn btn-outline btn-sm" style="width:100%;" href="${res.urlArquivo}" target="_blank">Abrir PDF no Drive</a>
+          <a class="btn btn-primary btn-sm" style="width:100%;" href="${res.linkWhatsApp}" target="_blank">Enviar WhatsApp</a>
+        </div>`;
+    }
+
+    async function gerarDeclaracaoUI() {
+      const payload = {
+        idPaciente: document.getElementById('docPacienteId').value,
+        dataISO: document.getElementById('docDecData').value,
+        horaInicio: document.getElementById('docHoraInicio').value,
+        horaFim: document.getElementById('docHoraFim').value,
+        observacao: document.getElementById('docDecObs').value.trim()
+      };
+      if (!payload.idPaciente) return toast('Selecione um paciente.');
+      if (!payload.dataISO) return toast('Informe a data.');
+
+      showLoader(true);
+      try {
+        const res = await chamarAPI('gerarDeclaracao', payload);
+        mostrarResultadoDoc('Declaração', res);
+        toast('Declaração gerada em PDF!');
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        showLoader(false);
+      }
+    }
+
+    async function gerarContratoUI() {
+      const payload = {
+        idPaciente: document.getElementById('docPacienteId').value,
+        valorSessao: document.getElementById('docConValor').value,
+        modalidade: document.getElementById('docConModalidade').value,
+        frequencia: document.getElementById('docConFrequencia').value,
+        duracaoMinutos: document.getElementById('docConDuracao').value,
+        prazoCancelamentoHoras: document.getElementById('docConCancelamento').value
+      };
+      if (!payload.idPaciente) return toast('Selecione um paciente.');
+
+      showLoader(true);
+      try {
+        const res = await chamarAPI('gerarContrato', payload);
+        mostrarResultadoDoc('Contrato', res);
+        toast('Contrato gerado em PDF!');
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        showLoader(false);
+      }
     }
 
     /* =====================================================================
@@ -1806,7 +2038,7 @@
     function abrirFormAgenda() {
       definirValorSeletor('agPaciente', '', 'Selecione um paciente...');
       document.getElementById('agData').value = agendaDiaSelecionado || HOJE_ISO;
-      definirHoraAgenda('09:00');
+      definirHoraCampo('agHora', '09:00');
       definirValorSeletor('agRepetir', '1');
       document.getElementById('agObs').value = '';
       document.getElementById('formAgendaCard').style.display = 'block';
@@ -1979,24 +2211,32 @@
       const termo = (document.getElementById('buscaPaciente').value || '').toLowerCase();
       const filtrados = ESTADO.pacientes.filter(p => p.nome.toLowerCase().includes(termo));
       const el = document.getElementById('listaPacientes');
+      const temDocs = Boolean(ESTADO.modulos && ESTADO.modulos.documentos);
 
       if (filtrados.length === 0) {
         el.innerHTML = '<div class="item-sub">Nenhum paciente encontrado.</div>';
         return;
       }
 
-      el.innerHTML = filtrados.map(p => `
+      el.innerHTML = filtrados.map(p => {
+        const jsonPac = JSON.stringify(p).replace(/'/g, '&#39;');
+        return `
         <div class="item">
           <div>
             <div class="item-title">${escaparHTML(p.nome)}</div>
             <div class="item-sub">${moeda(p.valorCombinado)} • ${p.cpfValido ? '<span class="badge badge-ok">CPF OK</span>' : '<span class="badge badge-warn">CPF pendente</span>'}</div>
           </div>
-          <button class="btn btn-outline btn-sm" onclick='editarPaciente(${JSON.stringify(p)})'>Editar</button>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            ${temDocs ? `<button type="button" class="btn btn-primary btn-sm" onclick='abrirFormDocs(${jsonPac})'>Docs</button>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" onclick='editarPaciente(${jsonPac})'>Editar</button>
+          </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function abrirFormPaciente() {
+      fecharFormDocs();
       document.getElementById('pacId').value = '';
       document.getElementById('pacNome').value = '';
       document.getElementById('pacCpf').value = '';
@@ -2009,6 +2249,7 @@
     }
 
     function editarPaciente(p) {
+      fecharFormDocs();
       document.getElementById('pacId').value = p.id;
       document.getElementById('pacNome').value = p.nome;
       document.getElementById('pacCpf').value = mascaraCPF(p.cpf);
