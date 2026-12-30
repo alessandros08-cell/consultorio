@@ -17,210 +17,6 @@
   <link rel="apple-touch-icon" href="icon-192.png">
 
   <style>
-
-/* =====================================================================
-     * ADAPTAÇÃO PARA COMPUTADOR / TELAS LARGAS (MOBILE INTACTO < 860px)
-     * ===================================================================== */
-    @media (min-width: 860px) {
-      body { padding-bottom: 32px; }
-
-      header {
-        padding: 14px 28px;
-        z-index: 30;
-      }
-
-      /* Barra inferior vira menu lateral fixo à esquerda */
-      nav {
-        top: 0;
-        bottom: 0;
-        left: 0;
-        right: auto;
-        width: 204px;
-        flex-direction: column;
-        justify-content: flex-start;
-        gap: 6px;
-        padding: 84px 12px 20px;
-        border-top: none;
-        border-right: 1px solid var(--border);
-        z-index: 20;
-      }
-
-      nav button {
-        flex: 0 0 auto;
-        width: 100%;
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: 12px;
-        font-size: 14px;
-        padding: 11px 14px;
-        border-radius: 10px;
-        transition: background 0.15s ease, color 0.15s ease;
-      }
-
-      nav button.active {
-        background: var(--primary-light);
-        color: var(--primary);
-      }
-
-      nav button:hover:not(.active) {
-        background: var(--bg);
-        color: var(--text);
-      }
-
-      nav .icon {
-        font-size: 18px;
-        width: 22px;
-        text-align: center;
-      }
-
-      main {
-        max-width: none;
-        margin: 0 0 0 204px;
-        padding: 24px 28px;
-      }
-
-      .tab {
-        max-width: 680px;
-        margin: 0 auto;
-      }
-
-      /* Bottom-sheets viram modais centralizados no desktop */
-      .sheet-overlay {
-        align-items: center;
-        padding: 20px;
-      }
-
-      .sheet-box {
-        max-width: 440px;
-        max-height: 72vh;
-        border-radius: 18px;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
-        animation: fadeIn 0.18s ease;
-      }
-
-      .sheet-handle { display: none; }
-
-      #toast {
-        bottom: 28px;
-        left: calc(50% + 102px);
-      }
-
-      /* Hover suave para uso com mouse */
-      .btn-primary:hover { filter: brightness(1.08); }
-      .btn-outline:hover { background: #D7E6E6; }
-      .cal-day:not(.empty):not(.selected):hover { background: var(--bg); }
-      .sheet-option:not(.selected):hover { background: var(--bg); }
-      .time-slot:not(.selected):hover { border-color: var(--primary); }
-    }
-
-    @media (min-width: 1024px) {
-      .tab {
-        max-width: 1080px;
-      }
-
-      /* ABA INÍCIO: Indicadores à esquerda + Últimos lançamentos à direita */
-      #tab-inicio.active {
-        display: grid;
-        grid-template-columns: 390px minmax(0, 1fr);
-        gap: 18px;
-        align-items: start;
-      }
-
-      #tab-inicio > .kpi-grid,
-      #tab-inicio > #cardCaixaInicio,
-      #tab-inicio > .card:nth-child(3),
-      #tab-inicio > #cardAgendaInicio {
-        grid-column: 1;
-        margin-bottom: 0;
-      }
-
-      #tab-inicio > .kpi-grid .card { margin-bottom: 0; }
-
-      #tab-inicio > .card:last-of-type {
-        grid-column: 2;
-        grid-row: 1 / span 5;
-        margin-bottom: 0;
-      }
-
-      /* ABA AGENDA: Calendário compacto à esquerda + Sessões/Form à direita */
-      #tab-agenda.active {
-        display: grid;
-        grid-template-columns: 380px minmax(0, 1fr);
-        gap: 18px;
-        align-items: start;
-      }
-
-      #tab-agenda > .card:nth-child(1) {
-        grid-column: 1;
-        grid-row: 1 / span 3;
-        margin-bottom: 0;
-      }
-
-      #tab-agenda > #formAgendaCard,
-      #tab-agenda > .card:nth-child(3) {
-        grid-column: 2;
-        margin-bottom: 0;
-      }
-
-      /* ABA LANÇAR: Formulário centralizado sem esticar botões */
-      #tab-lancar.active {
-        max-width: 580px;
-      }
-
-      /* ABA LIVRO-CAIXA: Controles/Form/Categorias à esquerda + Lista à direita */
-      #tab-despesas.active {
-        display: grid;
-        grid-template-columns: 380px minmax(0, 1fr);
-        gap: 18px;
-        align-items: start;
-      }
-
-      #tab-despesas > .card:nth-child(1),
-      #tab-despesas > #formDespesaCard,
-      #tab-despesas > #cardCategoriasDesp {
-        grid-column: 1;
-        margin-bottom: 0;
-      }
-
-      #tab-despesas > .card:nth-child(4) {
-        grid-column: 2;
-        grid-row: 1 / span 4;
-        margin-bottom: 0;
-      }
-
-      /* ABA PACIENTES: Busca/Cadastro/Docs à esquerda + Lista à direita */
-      #tab-pacientes.active {
-        display: grid;
-        grid-template-columns: 390px minmax(0, 1fr);
-        gap: 18px;
-        align-items: start;
-      }
-
-      #tab-pacientes > .card:nth-child(1),
-      #tab-pacientes > #formDocsCard,
-      #tab-pacientes > #formPacienteCard {
-        grid-column: 1;
-        margin-bottom: 0;
-      }
-
-      #tab-pacientes > #listaPacientes {
-        grid-column: 2;
-        grid-row: 1 / span 4;
-        margin-bottom: 0;
-      }
-
-      /* ABA RECEITA SAÚDE: Controles à esquerda + Resultado à direita */
-      #tab-receita.active {
-        display: grid;
-        grid-template-columns: 420px minmax(0, 1fr);
-        gap: 18px;
-        align-items: start;
-      }
-
-      #tab-receita > .card { margin-bottom: 0; }
-    }
-
-
     :root {
       color-scheme: light;
       --primary: #2F4F4F;
@@ -233,6 +29,8 @@
       --success: #1E7E5A;
       --warning: #C05621;
       --danger: #C53030;
+      --header-h: 64px;
+      --sidebar-w: 224px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -264,7 +62,6 @@
       background: none; border: none; text-decoration: underline; cursor: pointer;
     }
 
-    /* Checkboxes de módulos no painel Admin */
     .mod-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -287,12 +84,8 @@
       cursor: pointer;
     }
     .mod-check input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      padding: 0;
-      margin: 0;
-      accent-color: var(--primary);
-      flex-shrink: 0;
+      width: 17px; height: 17px; padding: 0; margin: 0;
+      accent-color: var(--primary); flex-shrink: 0;
     }
 
     header {
@@ -301,13 +94,13 @@
       padding: 16px 18px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 40;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    header h1 { font-size: 17px; font-weight: 600; }
+    header h1 { font-size: 17px; font-weight: 600; line-height: 1.2; }
     header span { font-size: 12px; opacity: 0.85; }
     .hdr-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
@@ -380,8 +173,10 @@
       align-items: center;
       padding: 12px 0;
       border-bottom: 1px solid var(--border);
-      gap: 10px;
+      gap: 12px;
     }
+    .item > div:first-child { min-width: 0; }
+    .item > div:last-child { flex-shrink: 0; }
     .item:last-child { border-bottom: none; }
     .item-title { font-size: 15px; font-weight: 600; }
     .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -604,6 +399,237 @@
       margin-top: 8px;
     }
     .oculto { display: none !important; }
+
+    /* =====================================================================
+     * LAYOUT DESKTOP HARMONIOSO (CELULAR < 860px INTACTO)
+     * ===================================================================== */
+    @media (min-width: 860px) {
+      body {
+        padding-top: var(--header-h);
+        padding-bottom: 36px;
+      }
+
+      /* Faixa superior fixa de ponta a ponta */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--header-h);
+        padding: 0 28px;
+        z-index: 50;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.10);
+      }
+
+      header h1 { font-size: 18px; }
+      header span { font-size: 12px; }
+      .hdr-actions { gap: 8px; }
+      .hdr-actions .btn-sm { padding: 8px 14px; font-size: 13px; }
+
+      /* Menu lateral elegante começando ABAIXO da faixa superior */
+      nav {
+        position: fixed;
+        top: var(--header-h);
+        bottom: 0;
+        left: 0;
+        right: auto;
+        width: var(--sidebar-w);
+        height: calc(100vh - var(--header-h));
+        background: #FFFFFF;
+        border-top: none;
+        border-right: 1px solid var(--border);
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        gap: 6px;
+        padding: 20px 12px;
+        z-index: 30;
+        overflow-y: auto;
+      }
+
+      nav button {
+        flex: 0 0 auto !important;
+        width: 100%;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: var(--muted);
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      nav button.active {
+        background: var(--primary-light);
+        color: var(--primary);
+      }
+
+      nav button:hover:not(.active) {
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      nav .icon {
+        font-size: 18px;
+        width: 22px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      /* Área principal livre à direita do menu lateral */
+      main {
+        max-width: none !important;
+        width: auto;
+        margin: 0 0 0 var(--sidebar-w);
+        padding: 28px 32px;
+      }
+
+      .tab {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      .card {
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      }
+
+      /* Bottom-sheets viram modais centralizados no computador */
+      .sheet-overlay {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .sheet-box {
+        max-width: 440px;
+        max-height: 72vh;
+        border-radius: 18px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+        animation: fadeIn 0.18s ease;
+      }
+
+      .sheet-handle { display: none; }
+
+      #toast {
+        bottom: 28px;
+        left: calc(50% + (var(--sidebar-w) / 2));
+      }
+
+      /* Hover suave para mouse */
+      .btn-primary:hover { filter: brightness(1.08); }
+      .btn-outline:hover { background: #D7E6E6; }
+      .btn-danger-soft:hover { background: #FEB2B2; }
+      .cal-day:not(.empty):not(.selected):hover { background: var(--bg); }
+      .sheet-option:not(.selected):hover { background: var(--bg); }
+      .time-slot:not(.selected):hover { border-color: var(--primary); }
+    }
+
+    @media (min-width: 1060px) {
+      .tab {
+        max-width: 1120px;
+      }
+
+      /* INÍCIO: Indicadores à esquerda + Últimos lançamentos amplo à direita */
+      #tab-inicio.active {
+        display: grid;
+        grid-template-columns: 420px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      #tab-inicio > .kpi-grid,
+      #tab-inicio > #cardCaixaInicio,
+      #tab-inicio > .card:nth-child(3),
+      #tab-inicio > #cardAgendaInicio {
+        grid-column: 1;
+        margin-bottom: 0;
+      }
+
+      #tab-inicio > .kpi-grid { gap: 14px; }
+      #tab-inicio > .kpi-grid .card { margin-bottom: 0; }
+
+      #tab-inicio > .card:last-of-type {
+        grid-column: 2;
+        grid-row: 1 / span 5;
+        margin-bottom: 0;
+      }
+
+      /* AGENDA: Calendário à esquerda + Novo Agendamento e Sessões do dia amplos à direita */
+      #tab-agenda.active {
+        display: grid;
+        grid-template-columns: 400px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      #tab-agenda > .card:nth-child(1) {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+        margin-bottom: 0;
+      }
+
+      #tab-agenda > #formAgendaCard,
+      #tab-agenda > .card:nth-child(3) {
+        grid-column: 2;
+        margin-bottom: 0;
+      }
+
+      /* LANÇAR E RECEITA SAÚDE: Coluna central limpa e focada */
+      #tab-lancar.active {
+        max-width: 620px;
+      }
+
+      #tab-receita.active {
+        max-width: 680px;
+      }
+
+      /* LIVRO-CAIXA: Resumo/Form/Categorias à esquerda + Lista de despesas ampla à direita */
+      #tab-despesas.active {
+        display: grid;
+        grid-template-columns: 420px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      #tab-despesas > .card:nth-child(1),
+      #tab-despesas > #formDespesaCard,
+      #tab-despesas > #cardCategoriasDesp {
+        grid-column: 1;
+        margin-bottom: 0;
+      }
+
+      #tab-despesas > .card:nth-child(4) {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        margin-bottom: 0;
+      }
+
+      /* PACIENTES: Busca/Form/Docs à esquerda + Lista de pacientes ampla à direita */
+      #tab-pacientes.active {
+        display: grid;
+        grid-template-columns: 420px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      #tab-pacientes > .card:nth-child(1),
+      #tab-pacientes > #formDocsCard,
+      #tab-pacientes > #formPacienteCard {
+        grid-column: 1;
+        margin-bottom: 0;
+      }
+
+      #tab-pacientes > #listaPacientes {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        margin-bottom: 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -638,7 +664,6 @@
         <button type="button" id="btnAdminTabChave" class="btn btn-outline" onclick="alternarAbaAdmin('chave')">Gerar Chave</button>
       </div>
 
-      <!-- SUB-PAINEL 1: LINK MÁGICO -->
       <div id="painelAdminLink">
         <p>Cole a URL <b>/exec</b> da planilha do cliente para gerar o link de ativação em 1 clique.</p>
         <label>URL /exec do cliente</label>
@@ -651,7 +676,6 @@
         </div>
       </div>
 
-      <!-- SUB-PAINEL 2: GERADOR DE CHAVE OFFLINE -->
       <div id="painelAdminChave" style="display:none;">
         <p>Gere uma chave vinculada ao CPF do profissional para liberar os módulos extras sem mexer na planilha.</p>
 
@@ -1493,9 +1517,7 @@
       );
     }
 
-    /* =====================================================================
-     * PAINEL ADMIN (?admin=1): LINK MÁGICO + GERADOR DE CHAVE OFFLINE
-     * ===================================================================== */
+    /* PAINEL ADMIN (?admin=1) */
     function alternarAbaAdmin(aba) {
       const isLink = aba === 'link';
       document.getElementById('painelAdminLink').style.display = isLink ? 'block' : 'none';
@@ -1577,9 +1599,7 @@
       iniciarFluxoAcesso();
     }
 
-    /* =====================================================================
-     * ATIVAÇÃO DE LICENÇA PELO CLIENTE NO APP
-     * ===================================================================== */
+    /* ATIVAÇÃO DE LICENÇA */
     function abrirModalLicenca() {
       document.getElementById('txtPlanoAtualModal').textContent = `Plano atual: ${ESTADO.plano || 'Essencial'}`;
       document.getElementById('inputChaveLicenca').value = '';
@@ -1609,7 +1629,7 @@
       }
     }
 
-    /* Comunicação com a API (Token de Sessão) */
+    /* API */
     async function chamarAPI(acao, payload = {}, pinOpcional = '') {
       if (!API_URL) throw new Error('Nenhuma planilha conectada.');
 
@@ -1849,6 +1869,7 @@
       document.getElementById('tab-' + nome).classList.add('active');
       const navBtn = document.querySelector(`nav button[data-tab="${nome}"]`);
       if (navBtn) navBtn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     async function aplicarEstadoInicial(res, ocultarLoginSeOk = false) {
@@ -1856,7 +1877,6 @@
       document.getElementById('hdrProfissional').textContent = res.profissional;
       document.getElementById('hdrCompetencia').textContent = 'Competência ' + res.competenciaAtual;
 
-      // Exibe botão "Upgrade" no topo apenas se ainda não estiver no plano Completo
       const btnPlano = document.getElementById('btnPlanoHdr');
       if (btnPlano) {
         btnPlano.style.display = (res.plano === 'Completo') ? 'none' : 'inline-flex';
@@ -1969,9 +1989,7 @@
       `).join('');
     }
 
-    /* =====================================================================
-     * DOCUMENTOS EM PDF (DECLARAÇÃO + CONTRATO)
-     * ===================================================================== */
+    /* DOCUMENTOS EM PDF */
     function abrirFormDocsPorId(idPaciente) {
       const p = ESTADO.pacientes.find(x => x.id === idPaciente);
       if (!p) return;
@@ -1996,9 +2014,7 @@
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function fecharFormDocs() {
-      document.getElementById('formDocsCard').style.display = 'none';
-    }
+    function fecharFormDocs() { document.getElementById('formDocsCard').style.display = 'none'; }
 
     function alternarAbaDoc(tipo) {
       const isDec = tipo === 'declaracao';
@@ -2073,9 +2089,7 @@
       }
     }
 
-    /* =====================================================================
-     * LIVRO-CAIXA (DESPESAS DEDUTÍVEIS E LUCRO LÍQUIDO)
-     * ===================================================================== */
+    /* LIVRO-CAIXA */
     function renderResumoCaixaInicio(despMes) {
       const totalDesp = despMes ? Number(despMes.totalDespesas || 0) : 0;
       const totalDed = despMes ? Number(despMes.totalDedutivel || 0) : 0;
@@ -2106,9 +2120,7 @@
       document.getElementById('formDespesaCard').style.display = 'block';
     }
 
-    function fecharFormDespesa() {
-      document.getElementById('formDespesaCard').style.display = 'none';
-    }
+    function fecharFormDespesa() { document.getElementById('formDespesaCard').style.display = 'none'; }
 
     async function carregarDespesasMesUI(usarLoader = true) {
       const comp = obterCompetenciaDespesaSelecionada();
@@ -2263,9 +2275,7 @@
       }
     }
 
-    /* =====================================================================
-     * AGENDA PRÓPRIA (SWIPE + CACHE + SELETOR RÁPIDO DE MÊS)
-     * ===================================================================== */
+    /* AGENDA PRÓPRIA */
     function inicializarSwipeCalendario() {
       const grid = document.getElementById('calGrid');
       if (!grid) return;
@@ -2633,9 +2643,7 @@
       toast('Dados da sessão preenchidos!');
     }
 
-    /* =====================================================================
-     * PACIENTES, ANAMNESE, LANÇAMENTOS E RECEITA SAÚDE
-     * ===================================================================== */
+    /* PACIENTES, LANÇAMENTOS E RECEITA SAÚDE */
     function copiarLinkAnamnese() {
       if (!ESTADO.linkAnamnese) return toast('Link do formulário não configurado.');
       navigator.clipboard.writeText(ESTADO.linkAnamnese).then(() => toast('Link da Pré-Consulta copiado!'));
