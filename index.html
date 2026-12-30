@@ -159,7 +159,6 @@
     .badge-err { background: #FED7D7; color: var(--danger); }
     .badge-info { background: var(--primary-light); color: var(--primary); }
 
-    /* Alternância de sub-abas no painel de Documentos */
     .doc-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -168,7 +167,6 @@
     }
     .doc-switch .btn { margin-top: 0; padding: 9px 8px; font-size: 13px; }
 
-    /* Resumo por categoria (Livro-Caixa) */
     .cat-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .cat-row {
       display: flex;
@@ -189,108 +187,58 @@
       margin-bottom: 12px;
       gap: 8px;
     }
-    .cal-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .cal-nav { display: flex; align-items: center; gap: 8px; }
     .cal-nav-btn {
-      width: 34px;
-      height: 34px;
+      width: 34px; height: 34px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--primary);
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 16px; font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .cal-month-label {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--primary);
-      min-width: 132px;
-      text-align: center;
-      text-transform: capitalize;
+      font-size: 15px; font-weight: 700; color: var(--primary);
+      min-width: 132px; text-align: center; text-transform: capitalize;
     }
     .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      text-align: center; font-size: 11px; font-weight: 700;
+      color: var(--muted); margin-bottom: 6px;
     }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .cal-day {
       aspect-ratio: 1 / 1;
       border: 1px solid transparent;
       border-radius: 10px;
       background: transparent;
       color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      cursor: pointer;
-      position: relative;
+      font-size: 13px; font-weight: 600;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2px; cursor: pointer; position: relative;
     }
     .cal-day.empty { cursor: default; }
     .cal-day.today { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
     .cal-day.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .cal-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--primary);
-    }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
     .cal-day.selected .cal-dot { background: #fff; }
 
-    .ag-card {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
+    .ag-card { padding: 12px 0; border-bottom: 1px solid var(--border); }
     .ag-card:last-child { border-bottom: none; }
-    .ag-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
+    .ag-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .ag-time {
       display: inline-block;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-weight: 700;
-      font-size: 12px;
-      padding: 3px 8px;
-      border-radius: 8px;
-      margin-right: 6px;
+      background: var(--primary-light); color: var(--primary);
+      font-weight: 700; font-size: 12px;
+      padding: 3px 8px; border-radius: 8px; margin-right: 6px;
     }
-    .ag-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .ag-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 
-    /* Seletor de Horário Personalizado */
     .time-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding: 4px 0 12px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 8px; padding: 4px 0 12px;
     }
     .time-slot {
       padding: 11px 6px;
@@ -298,34 +246,18 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: center;
     }
-    .time-slot.selected {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .time-slot.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
     .time-custom-row {
-      display: flex;
-      gap: 8px;
+      display: flex; gap: 8px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
       align-items: center;
     }
-    .time-custom-row input {
-      flex: 1;
-      text-align: center;
-      font-weight: 600;
-      letter-spacing: 1px;
-    }
-    .time-custom-row .btn {
-      width: auto;
-      margin-top: 0;
-      padding: 12px 18px;
-    }
+    .time-custom-row input { flex: 1; text-align: center; font-weight: 600; letter-spacing: 1px; }
+    .time-custom-row .btn { width: auto; margin-top: 0; padding: 12px 18px; }
 
     nav {
       position: fixed;
@@ -338,19 +270,13 @@
       z-index: 20;
     }
     nav button {
-      flex: 1;
-      min-width: 0;
-      background: none;
-      border: none;
+      flex: 1; min-width: 0;
+      background: none; border: none;
       color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      padding: 4px 2px;
+      font-size: 10px; font-weight: 600;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 3px;
+      cursor: pointer; padding: 4px 2px;
     }
     nav button.active { color: var(--primary); }
     nav .icon { font-size: 19px; line-height: 1.1; }
@@ -365,8 +291,7 @@
       background: #fff;
       border-radius: 16px;
       padding: 20px;
-      width: 100%;
-      max-width: 360px;
+      width: 100%; max-width: 360px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.16);
       animation: fadeIn 0.18s ease;
     }
@@ -383,13 +308,11 @@
     }
     .sheet-box {
       background: #fff;
-      width: 100%;
-      max-width: 560px;
+      width: 100%; max-width: 560px;
       max-height: 75vh;
       border-radius: 20px 20px 0 0;
       padding: 14px 16px 22px;
-      display: flex;
-      flex-direction: column;
+      display: flex; flex-direction: column;
       box-shadow: 0 -8px 24px rgba(0,0,0,0.12);
       animation: slideUp 0.2s ease;
     }
@@ -405,18 +328,12 @@
     .sheet-list { overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .sheet-option {
       width: 100%;
-      background: #fff;
-      border: none;
+      background: #fff; border: none;
       border-bottom: 1px solid var(--border);
-      padding: 14px 12px;
-      font-size: 15px;
-      color: var(--text);
-      text-align: left;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      border-radius: 8px;
+      padding: 14px 12px; font-size: 15px;
+      color: var(--text); text-align: left;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; border-radius: 8px;
     }
     .sheet-option:last-child { border-bottom: none; }
     .sheet-option.selected { background: var(--primary-light); color: var(--primary); font-weight: 600; }
@@ -512,7 +429,7 @@
         </div>
       </div>
 
-      <!-- RESUMO LIVRO-CAIXA: DESPESAS + LUCRO LÍQUIDO -->
+      <!-- RESUMO LIVRO-CAIXA -->
       <div id="cardCaixaInicio" class="card" style="display:none;">
         <div class="row-2" style="margin-bottom:10px;">
           <div>
@@ -540,7 +457,7 @@
         <button class="btn btn-primary btn-sm" onclick="mudarAba('lancar')">+ Lançar</button>
       </div>
 
-      <!-- RESUMO DA AGENDA DE HOJE (APENAS PACOTE COMPLETO) -->
+      <!-- RESUMO DA AGENDA DE HOJE -->
       <div id="cardAgendaInicio" class="card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <div class="item-title">Agenda de Hoje</div>
@@ -555,7 +472,7 @@
       </div>
     </section>
 
-    <!-- ABA AGENDA (PRÓPRIA - PACOTE COMPLETO) -->
+    <!-- ABA AGENDA -->
     <section id="tab-agenda" class="tab">
       <div class="card">
         <div class="cal-header">
@@ -668,7 +585,7 @@
 
         <button class="btn btn-primary" onclick="salvarLancamento()">Salvar Lançamento</button>
         <div id="boxWhatsApp" style="display:none;margin-top:12px;">
-          <a id="linkWhatsApp" class="btn btn-outline" target="_blank">Enviar resumo no WhatsApp</a>
+          <a id="linkWhatsApp" class="btn btn-outline" target="_blank" rel="noopener">Enviar resumo no WhatsApp</a>
         </div>
       </div>
     </section>
@@ -790,14 +707,13 @@
         </div>
         <input type="search" id="buscaPaciente" placeholder="Buscar por nome..." oninput="renderPacientes()">
 
-        <!-- ENVIO RÁPIDO DA PRÉ-CONSULTA / ANAMNESE (PACOTE COMPLETO) -->
         <div id="boxLinkAnamnese" style="display:none;margin-top:10px;gap:8px;" class="row-2">
           <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="copiarLinkAnamnese()">Copiar Pré-Consulta</button>
-          <a id="btnWhatsAnamnese" class="btn btn-primary btn-sm" style="width:100%;" target="_blank">Enviar WhatsApp</a>
+          <a id="btnWhatsAnamnese" class="btn btn-primary btn-sm" style="width:100%;" target="_blank" rel="noopener">Enviar WhatsApp</a>
         </div>
       </div>
 
-      <!-- PAINEL DE DOCUMENTOS EM PDF (DECLARAÇÃO + CONTRATO) -->
+      <!-- PAINEL DE DOCUMENTOS EM PDF -->
       <div id="formDocsCard" class="card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div>
@@ -813,7 +729,6 @@
           <button type="button" id="btnDocTabContrato" class="btn btn-outline" onclick="alternarAbaDoc('contrato')">Contrato</button>
         </div>
 
-        <!-- SUB-PAINEL: DECLARAÇÃO DE COMPARECIMENTO -->
         <div id="painelDocDeclaracao">
           <label>Data do atendimento</label>
           <input type="date" id="docDecData">
@@ -841,7 +756,6 @@
           <button type="button" class="btn btn-primary" onclick="gerarDeclaracaoUI()">Gerar Declaração (PDF)</button>
         </div>
 
-        <!-- SUB-PAINEL: CONTRATO TERAPÊUTICO -->
         <div id="painelDocContrato" style="display:none;">
           <div class="row-2">
             <div>
@@ -976,7 +890,7 @@
     <button data-tab="receita" onclick="mudarAba('receita')"><span class="icon">✓</span>Receita</button>
   </nav>
 
-  <!-- Modal de Confirmação Personalizado -->
+  <!-- Modal de Confirmação -->
   <div id="modalConfirm" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-title" id="modalTitle">Confirmar ação</div>
@@ -988,7 +902,7 @@
     </div>
   </div>
 
-  <!-- Menu Bottom-Sheet Personalizado -->
+  <!-- Menu Bottom-Sheet -->
   <div id="sheetPicker" class="sheet-overlay" onclick="if(event.target.id==='sheetPicker') fecharSeletor()">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1001,7 +915,7 @@
     </div>
   </div>
 
-  <!-- Bottom-Sheet de Horário Personalizado (Agenda + Declaração) -->
+  <!-- Bottom-Sheet de Horário -->
   <div id="timePickerSheet" class="sheet-overlay" onclick="if(event.target.id==='timePickerSheet') fecharSeletorHorario()">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1023,25 +937,32 @@
   <div id="toast"></div>
 
   <script>
+    // Remove PIN legado se existir de versões anteriores
+    localStorage.removeItem('consultorio_pin');
+
     let API_URL = localStorage.getItem('consultorio_api_url') || '';
-    let PIN_SALVO = localStorage.getItem('consultorio_pin') || '';
+    let TOKEN_SALVO = localStorage.getItem('consultorio_token') || '';
     let ESTADO = { pacientes: [], resumo: {}, agendaMes: [], despesasMes: null, modulos: {}, linkAnamnese: '', valorPadrao: 200, competenciaAtual: '' };
     let seletorInicializado = false;
     let acaoModalPendente = null;
     let seletorAtualId = null;
     let campoHoraAlvoId = 'agHora';
 
-    // Estado do Calendário da Agenda Própria
-    const HOJE_DATE = new Date();
-    const HOJE_ISO = formatarDataISO(HOJE_DATE);
-    let agendaAno = HOJE_DATE.getFullYear();
-    let agendaMes = HOJE_DATE.getMonth() + 1;
-    let agendaDiaSelecionado = HOJE_ISO;
+    function obterHojeDate() { return new Date(); }
+    function formatarDataISO(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function obterHojeISO() { return formatarDataISO(new Date()); }
+
+    let agendaAno = obterHojeDate().getFullYear();
+    let agendaMes = obterHojeDate().getMonth() + 1;
+    let agendaDiaSelecionado = obterHojeISO();
     let agendaEventosAtual = [];
     let agendaEventosMesCorrente = [];
     let idAgendamentoStatusAlvo = '';
-
-    // Estado do Livro-Caixa
     let despesasResumoAtual = null;
 
     const NOMES_MESES = [
@@ -1056,7 +977,6 @@
       label
     }));
 
-    // Horários padrão da grade (07:00 às 21:30 de 30 em 30 min)
     const HORARIOS_GRADE = [];
     for (let h = 7; h <= 21; h++) {
       const hh = String(h).padStart(2, '0');
@@ -1183,43 +1103,44 @@
       }
     };
 
-    function formatarDataISO(dt) {
-      const y = dt.getFullYear();
-      const m = String(dt.getMonth() + 1).padStart(2, '0');
-      const d = String(dt.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
     function escaparHTML(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escaparAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
     window.onload = () => {
-      document.getElementById('lancData').value = HOJE_ISO;
-      document.getElementById('agData').value = HOJE_ISO;
-      document.getElementById('despData').value = HOJE_ISO;
-      document.getElementById('docDecData').value = HOJE_ISO;
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const hoje = obterHojeISO();
+      document.getElementById('lancData').value = hoje;
+      document.getElementById('agData').value = hoje;
+      document.getElementById('despData').value = hoje;
+      document.getElementById('docDecData').value = hoje;
       popularAnosSeletor();
 
       const params = new URLSearchParams(window.location.search);
 
-      // Modo Gerador de Link Mágico (?admin=1)
       if (params.get('admin') === '1') {
         document.getElementById('telaAdmin').style.display = 'flex';
         return;
       }
 
-      // Link Mágico (?api=URL_CODIFICADA)
       const apiParam = params.get('api');
       if (apiParam && apiParam.startsWith('https://script.google.com/macros/s/')) {
         API_URL = apiParam.trim();
         localStorage.setItem('consultorio_api_url', API_URL);
-        localStorage.removeItem('consultorio_pin');
-        PIN_SALVO = '';
+        localStorage.removeItem('consultorio_token');
+        TOKEN_SALVO = '';
         window.history.replaceState({}, document.title, window.location.pathname);
         toast('Consultório conectado! Digite sua senha.');
       }
@@ -1234,7 +1155,7 @@
         return;
       }
       document.getElementById('telaAtivacao').style.display = 'none';
-      if (PIN_SALVO) {
+      if (TOKEN_SALVO) {
         recarregarTudo(true);
       } else {
         document.getElementById('telaLogin').style.display = 'flex';
@@ -1259,9 +1180,9 @@
         'Deseja desconectar esta planilha deste aparelho?',
         () => {
           localStorage.removeItem('consultorio_api_url');
-          localStorage.removeItem('consultorio_pin');
+          localStorage.removeItem('consultorio_token');
           API_URL = '';
-          PIN_SALVO = '';
+          TOKEN_SALVO = '';
           iniciarFluxoAcesso();
         }
       );
@@ -1291,20 +1212,24 @@
       iniciarFluxoAcesso();
     }
 
-    /* Comunicação com a API do Apps Script */
-    async function chamarAPI(acao, payload = {}) {
+    /* Comunicação com a API (Token de Sessão) */
+    async function chamarAPI(acao, payload = {}, pinOpcional = '') {
       if (!API_URL) throw new Error('Nenhuma planilha conectada.');
+
+      const corpo = { acao, payload };
+      if (pinOpcional) corpo.pin = pinOpcional;
+      else if (TOKEN_SALVO) corpo.token = TOKEN_SALVO;
 
       const resp = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ pin: PIN_SALVO, acao, payload })
+        body: JSON.stringify(corpo)
       });
 
       const json = await resp.json();
       if (!json.sucesso) {
         if (json.codigo === 'AUTH_ERRO' || json.codigo === 'AUTH_BLOQUEADO') {
-          sairApp();
+          limparSessaoLocal();
         }
         throw new Error(json.erro || 'Erro ao comunicar com a planilha.');
       }
@@ -1314,20 +1239,32 @@
     async function fazerLogin() {
       const pin = document.getElementById('inputPin').value.trim();
       if (!pin) return toast('Digite a senha.');
-      PIN_SALVO = pin;
-      const ok = await recarregarTudo(true);
-      if (ok) {
-        localStorage.setItem('consultorio_pin', pin);
-      } else {
-        PIN_SALVO = '';
+      showLoader(true);
+      try {
+        const res = await chamarAPI('login', { competencia: '' }, pin);
+        TOKEN_SALVO = res.token;
+        localStorage.setItem('consultorio_token', TOKEN_SALVO);
+        document.getElementById('inputPin').value = '';
+        await aplicarEstadoInicial(res.inicial, true);
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        showLoader(false);
       }
     }
 
-    function sairApp() {
-      localStorage.removeItem('consultorio_pin');
-      PIN_SALVO = '';
+    function limparSessaoLocal() {
+      localStorage.removeItem('consultorio_token');
+      TOKEN_SALVO = '';
       document.getElementById('inputPin').value = '';
       document.getElementById('telaLogin').style.display = 'flex';
+    }
+
+    function sairApp() {
+      if (TOKEN_SALVO && API_URL) {
+        chamarAPI('logout').catch(() => {});
+      }
+      limparSessaoLocal();
     }
 
     function showLoader(on) { document.getElementById('loader').style.display = on ? 'flex' : 'none'; }
@@ -1339,7 +1276,7 @@
     }
     function moeda(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 
-    /* Seletor Bottom-Sheet Personalizado */
+    /* Seletor Bottom-Sheet */
     function definirValorSeletor(id, valor, textoFallback) {
       const input = document.getElementById(id);
       const btn = document.getElementById('btn_' + id);
@@ -1390,7 +1327,7 @@
       }
       lista.innerHTML = opcoes.map(o => {
         const sel = String(o.value) === String(valorAtual);
-        return `<button type="button" class="sheet-option ${sel ? 'selected' : ''}" onclick="selecionarOpcao('${o.value.replace(/'/g, "\\'")}')">
+        return `<button type="button" class="sheet-option ${sel ? 'selected' : ''}" onclick="selecionarOpcao('${escaparAttr(o.value)}')">
           <span>${escaparHTML(o.label)}</span>${sel ? '<span>✓</span>' : ''}
         </button>`;
       }).join('');
@@ -1404,7 +1341,7 @@
       if (cfg && typeof cfg.onChange === 'function') cfg.onChange();
     }
 
-    /* Seletor de Horário Personalizado (compartilhado entre Agenda e Declaração) */
+    /* Seletor de Horário */
     function definirHoraCampo(campoId, horaStr) {
       const input = document.getElementById(campoId);
       const btn = document.getElementById('btn_' + campoId);
@@ -1447,7 +1384,7 @@
       fecharSeletorHorario();
     }
 
-    /* Modal Personalizado */
+    /* Modal */
     function abrirModalConfirm(titulo, mensagem, aoConfirmar) {
       document.getElementById('modalTitle').textContent = titulo;
       document.getElementById('modalMsg').textContent = mensagem;
@@ -1479,7 +1416,7 @@
     }
 
     function popularAnosSeletor() {
-      const anoAtual = new Date().getFullYear();
+      const anoAtual = obterHojeDate().getFullYear();
       const lista = [];
       for (let a = anoAtual - 5; a <= anoAtual + 1; a++) {
         lista.push({ value: String(a), label: String(a) });
@@ -1516,72 +1453,72 @@
       if (navBtn) navBtn.classList.add('active');
     }
 
+    async function aplicarEstadoInicial(res, ocultarLoginSeOk = false) {
+      ESTADO = res;
+      document.getElementById('hdrProfissional').textContent = res.profissional;
+      document.getElementById('hdrCompetencia').textContent = 'Competência ' + res.competenciaAtual;
+      if (!seletorInicializado) {
+        definirSeletorCompetencia(res.competenciaAtual);
+        seletorInicializado = true;
+      }
+
+      renderDashboard();
+      renderSelectPacientes();
+      renderPacientes();
+
+      const temAgenda = Boolean(res.modulos && res.modulos.agenda);
+      document.getElementById('navAgenda').style.display = temAgenda ? 'flex' : 'none';
+      document.getElementById('cardAgendaInicio').style.display = temAgenda ? 'block' : 'none';
+
+      if (temAgenda) {
+        agendaEventosMesCorrente = res.agendaMes || [];
+        renderAgendaHojeInicio();
+
+        const hoje = obterHojeDate();
+        if (agendaMes === (hoje.getMonth() + 1) && agendaAno === hoje.getFullYear()) {
+          agendaEventosAtual = agendaEventosMesCorrente;
+          renderCalendario();
+          renderAgendaDia();
+        } else {
+          await carregarAgendaMesUI(false);
+        }
+      }
+
+      const temDespesas = Boolean(res.modulos && res.modulos.despesas);
+      document.getElementById('navDespesas').style.display = temDespesas ? 'flex' : 'none';
+      document.getElementById('cardCaixaInicio').style.display = temDespesas ? 'block' : 'none';
+
+      if (temDespesas) {
+        renderResumoCaixaInicio(res.despesasMes);
+        const compDespSel = obterCompetenciaDespesaSelecionada();
+        if (compDespSel === res.competenciaAtual && res.despesasMes) {
+          despesasResumoAtual = res.despesasMes;
+          renderLivroCaixa();
+        } else {
+          await carregarDespesasMesUI(false);
+        }
+      }
+
+      const linkAnam = (res.modulos && res.modulos.anamnese && res.linkAnamnese) ? res.linkAnamnese : '';
+      const boxAnam = document.getElementById('boxLinkAnamnese');
+      if (linkAnam) {
+        boxAnam.style.display = 'grid';
+        const msgAnam = `Olá! Antes da nossa primeira conversa, por favor preencha este breve formulário de pré-consulta:\n${linkAnam}`;
+        document.getElementById('btnWhatsAnamnese').href = `https://wa.me/?text=${encodeURIComponent(msgAnam)}`;
+      } else {
+        boxAnam.style.display = 'none';
+      }
+
+      if (ocultarLoginSeOk) {
+        document.getElementById('telaLogin').style.display = 'none';
+      }
+    }
+
     async function recarregarTudo(ocultarLoginSeOk = false) {
       showLoader(true);
       try {
-        const res = await chamarAPI('carregarInicial', { competencia: ESTADO.competenciaAtual || '' });
-        ESTADO = res;
-        document.getElementById('hdrProfissional').textContent = res.profissional;
-        document.getElementById('hdrCompetencia').textContent = 'Competência ' + res.competenciaAtual;
-        if (!seletorInicializado) {
-          definirSeletorCompetencia(res.competenciaAtual);
-          seletorInicializado = true;
-        }
-
-        renderDashboard();
-        renderSelectPacientes();
-        renderPacientes();
-
-        // Módulo Agenda Própria
-        const temAgenda = Boolean(res.modulos && res.modulos.agenda);
-        document.getElementById('navAgenda').style.display = temAgenda ? 'flex' : 'none';
-        document.getElementById('cardAgendaInicio').style.display = temAgenda ? 'block' : 'none';
-
-        if (temAgenda) {
-          agendaEventosMesCorrente = res.agendaMes || [];
-          renderAgendaHojeInicio();
-
-          const mesCorrenteNum = HOJE_DATE.getMonth() + 1;
-          const anoCorrenteNum = HOJE_DATE.getFullYear();
-          if (agendaMes === mesCorrenteNum && agendaAno === anoCorrenteNum) {
-            agendaEventosAtual = agendaEventosMesCorrente;
-            renderCalendario();
-            renderAgendaDia();
-          } else {
-            await carregarAgendaMesUI(false);
-          }
-        }
-
-        // Módulo Livro-Caixa (Despesas)
-        const temDespesas = Boolean(res.modulos && res.modulos.despesas);
-        document.getElementById('navDespesas').style.display = temDespesas ? 'flex' : 'none';
-        document.getElementById('cardCaixaInicio').style.display = temDespesas ? 'block' : 'none';
-
-        if (temDespesas) {
-          renderResumoCaixaInicio(res.despesasMes);
-          const compDespSel = obterCompetenciaDespesaSelecionada();
-          if (compDespSel === res.competenciaAtual && res.despesasMes) {
-            despesasResumoAtual = res.despesasMes;
-            renderLivroCaixa();
-          } else {
-            await carregarDespesasMesUI(false);
-          }
-        }
-
-        // Módulo Pré-Consulta / Anamnese
-        const linkAnam = (res.modulos && res.modulos.anamnese && res.linkAnamnese) ? res.linkAnamnese : '';
-        const boxAnam = document.getElementById('boxLinkAnamnese');
-        if (linkAnam) {
-          boxAnam.style.display = 'grid';
-          const msgAnam = `Olá! Antes da nossa primeira conversa, por favor preencha este breve formulário de pré-consulta:\n${linkAnam}`;
-          document.getElementById('btnWhatsAnamnese').href = `https://wa.me/?text=${encodeURIComponent(msgAnam)}`;
-        } else {
-          boxAnam.style.display = 'none';
-        }
-
-        if (ocultarLoginSeOk) {
-          document.getElementById('telaLogin').style.display = 'none';
-        }
+        const res = await chamarAPI('carregarInicial', { competencia: '' });
+        await aplicarEstadoInicial(res, ocultarLoginSeOk);
         return true;
       } catch (err) {
         toast(err.message);
@@ -1592,10 +1529,14 @@
     }
 
     function renderDashboard() {
-      const r = ESTADO.resumo;
+      const r = ESTADO.resumo || {};
       document.getElementById('kpiRecebido').textContent = moeda(r.recebidoMes);
       document.getElementById('kpiPendente').textContent = moeda(r.pendenteMes);
       document.getElementById('kpiFaltaEmitir').textContent = r.faltaEmitir || 0;
+
+      if (ESTADO.modulos && ESTADO.modulos.despesas) {
+        renderResumoCaixaInicio(ESTADO.despesasMes);
+      }
 
       const el = document.getElementById('listaLancamentos');
       if (!r.lancamentos || r.lancamentos.length === 0) {
@@ -1607,26 +1548,28 @@
         <div class="item">
           <div>
             <div class="item-title">${escaparHTML(l.nomePaciente)}</div>
-            <div class="item-sub">${l.dataPagamento} • ${escaparHTML(l.formaPagamento)} • ${l.qtdSessoes} sess.</div>
+            <div class="item-sub">${escaparHTML(l.dataPagamento)} • ${escaparHTML(l.formaPagamento)} • ${l.qtdSessoes} sess.</div>
           </div>
           <div style="text-align:right;">
             <div class="item-title">${moeda(l.valorRecebido)}</div>
             ${l.statusPagamento === 'Pago'
               ? `<span class="badge badge-ok">${l.emitidoReceita ? 'Emitido' : 'Pago'}</span>`
-              : `<button class="btn btn-outline btn-sm" onclick="marcarPagoUI('${l.id}')">Dar baixa</button>`}
+              : `<button class="btn btn-outline btn-sm" onclick="marcarPagoUI('${escaparAttr(l.id)}')">Dar baixa</button>`}
           </div>
         </div>
       `).join('');
     }
 
     /* =====================================================================
-     * DOCUMENTOS EM PDF (DECLARAÇÃO DE COMPARECIMENTO + CONTRATO)
+     * DOCUMENTOS EM PDF (DECLARAÇÃO + CONTRATO)
      * ===================================================================== */
-    function abrirFormDocs(p) {
+    function abrirFormDocsPorId(idPaciente) {
+      const p = ESTADO.pacientes.find(x => x.id === idPaciente);
+      if (!p) return;
       fecharFormPaciente();
       document.getElementById('docPacienteId').value = p.id;
       document.getElementById('docNomePaciente').textContent = p.nome;
-      document.getElementById('docDecData').value = HOJE_ISO;
+      document.getElementById('docDecData').value = obterHojeISO();
       definirHoraCampo('docHoraInicio', '09:00');
       definirHoraCampo('docHoraFim', '09:50');
       document.getElementById('docDecObs').value = '';
@@ -1657,34 +1600,22 @@
       document.getElementById('resultadoDoc').style.display = 'none';
     }
 
-   function mostrarResultadoDoc(titulo, res) {
+    function mostrarResultadoDoc(titulo, res) {
       const box = document.getElementById('resultadoDoc');
-      const isDeclaracao = String(titulo).toLowerCase().includes('declara');
       const urlGov = res.urlAssinadorGov || 'https://assinador.iti.br';
 
       box.style.display = 'block';
-
-      if (isDeclaracao) {
-        box.innerHTML = `
-          <span class="badge badge-ok">${escaparHTML(titulo)} salva no Drive</span>
-          <div class="item-sub" style="margin-top:6px;">
-            ${escaparHTML(res.nomeArquivo)}<br>
-            1) Baixe o PDF no Drive • 2) Assine no Gov.br • 3) Envie o arquivo assinado no WhatsApp.
-          </div>
-          <div class="row-2" style="margin-top:10px;">
-            <a class="btn btn-outline btn-sm" style="width:100%;" href="${res.urlArquivo}" target="_blank">1. Abrir PDF</a>
-            <a class="btn btn-primary btn-sm" style="width:100%;" href="${urlGov}" target="_blank">2. Assinar Gov.br</a>
-          </div>`;
-      } else {
-        box.innerHTML = `
-          <span class="badge badge-ok">${escaparHTML(titulo)} salvo no Drive</span>
-          <div class="item-sub" style="margin-top:6px;">${escaparHTML(res.nomeArquivo)}</div>
-          <div class="row-2" style="margin-top:10px;">
-            <a class="btn btn-outline btn-sm" style="width:100%;" href="${res.urlArquivo}" target="_blank">Abrir PDF</a>
-            <a class="btn btn-primary btn-sm" style="width:100%;" href="${urlGov}" target="_blank">Assinar Gov.br</a>
-          </div>
-          <a class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;" href="${res.linkWhatsApp}" target="_blank">Enviar p/ leitura no WhatsApp</a>`;
-      }
+      box.innerHTML = `
+        <span class="badge badge-ok">${escaparHTML(titulo)} salvo(a) no Drive</span>
+        <div class="item-sub" style="margin-top:6px;">
+          ${escaparHTML(res.nomeArquivo)}<br>
+          1) Baixe o PDF • 2) Assine no Gov.br (opcional) • 3) Anexe o arquivo na conversa do WhatsApp.
+        </div>
+        <div class="row-2" style="margin-top:10px;">
+          <a class="btn btn-outline btn-sm" style="width:100%;" href="${res.urlArquivo}" target="_blank" rel="noopener">1. Abrir PDF</a>
+          <a class="btn btn-primary btn-sm" style="width:100%;" href="${urlGov}" target="_blank" rel="noopener">2. Assinar Gov.br</a>
+        </div>
+        ${res.linkWhatsApp ? `<a class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;" href="${res.linkWhatsApp}" target="_blank" rel="noopener">3. Abrir WhatsApp (anexar PDF)</a>` : ''}`;
     }
 
     async function gerarDeclaracaoUI() {
@@ -1758,7 +1689,7 @@
     function abrirFormDespesa() {
       document.getElementById('despDescricao').value = '';
       document.getElementById('despValor').value = '';
-      document.getElementById('despData').value = HOJE_ISO;
+      document.getElementById('despData').value = obterHojeISO();
       definirValorSeletor('despCategoria', 'Aluguel / Coworking');
       definirValorSeletor('despDedutivel', 'SIM');
       definirValorSeletor('despForma', 'Pix');
@@ -1821,7 +1752,7 @@
         <div class="item">
           <div>
             <div class="item-title">${escaparHTML(item.descricao)}</div>
-            <div class="item-sub">${item.dataBR} • ${escaparHTML(item.categoria)} • ${escaparHTML(item.formaPagamento)}</div>
+            <div class="item-sub">${escaparHTML(item.dataBR)} • ${escaparHTML(item.categoria)} • ${escaparHTML(item.formaPagamento)}</div>
             <div style="margin-top:4px;">
               ${item.dedutivel
                 ? '<span class="badge badge-ok">Dedutível</span>'
@@ -1831,7 +1762,7 @@
           </div>
           <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
             <div class="item-title val-red">${moeda(item.valor)}</div>
-            <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmarExclusaoDespesa('${item.id}', '${escaparHTML(item.descricao).replace(/'/g, "\\'")}')">Excluir</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmarExclusaoDespesaPorId('${escaparAttr(item.id)}')">Excluir</button>
           </div>
         </div>
       `).join('');
@@ -1871,7 +1802,9 @@
       }
     }
 
-    function confirmarExclusaoDespesa(idDespesa, descricao) {
+    function confirmarExclusaoDespesaPorId(idDespesa) {
+      const item = (despesasResumoAtual && despesasResumoAtual.itens || []).find(x => x.id === idDespesa);
+      const descricao = item ? item.descricao : 'esta despesa';
       abrirModalConfirm(
         'Excluir despesa',
         `Deseja remover "${descricao}" do Livro-Caixa?`,
@@ -1890,23 +1823,28 @@
       );
     }
 
+    function baixarArquivoCSV(nomeArquivo, conteudoCSV) {
+      const blob = new Blob([conteudoCSV], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeArquivo;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     async function exportarCSVLivroCaixaUI() {
       const comp = obterCompetenciaDespesaSelecionada();
       showLoader(true);
       try {
         const res = await chamarAPI('gerarCSVLivroCaixa', { competencia: comp });
-        const blob = new Blob([res.conteudoCSV], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = res.nomeArquivo;
-        a.click();
+        baixarArquivoCSV(res.nomeArquivo, res.conteudoCSV);
 
         const box = document.getElementById('resultadoLivroCaixa');
         box.style.display = 'block';
         box.innerHTML = `<span class="badge badge-ok">CSV salvo (${res.quantidade} despesa(s))</span>
           <div class="item-sub" style="margin-top:6px;">Arquivo: ${escaparHTML(res.nomeArquivo)}</div>
-          ${res.urlArquivo ? `<a class="btn btn-outline btn-sm" style="margin-top:8px;" href="${res.urlArquivo}" target="_blank">Abrir cópia no Drive</a>` : ''}`;
+          ${res.urlArquivo ? `<a class="btn btn-outline btn-sm" style="margin-top:8px;" href="${res.urlArquivo}" target="_blank" rel="noopener">Abrir cópia no Drive</a>` : ''}`;
 
         toast(`CSV exportado (${res.quantidade} despesa(s))!`);
       } catch (err) {
@@ -1917,7 +1855,7 @@
     }
 
     /* =====================================================================
-     * AGENDA PRÓPRIA (CALENDÁRIO VISUAL + RECORRÊNCIA + CONFLITOS + WHATSAPP)
+     * AGENDA PRÓPRIA
      * ===================================================================== */
     function classeBadgeStatusAgenda(status) {
       if (status === 'Confirmado' || status === 'Realizado') return 'badge-ok';
@@ -1927,7 +1865,8 @@
 
     function renderAgendaHojeInicio() {
       const el = document.getElementById('listaAgendaHoje');
-      const hojeLista = agendaEventosMesCorrente.filter(ev => String(ev.dataISO || '').trim() === HOJE_ISO);
+      const hojeISO = obterHojeISO();
+      const hojeLista = agendaEventosMesCorrente.filter(ev => String(ev.dataISO || '').trim() === hojeISO);
 
       if (!hojeLista.length) {
         el.innerHTML = '<div class="item-sub">Nenhum atendimento agendado para hoje.</div>';
@@ -1937,12 +1876,12 @@
       el.innerHTML = hojeLista.map(ev => `
         <div class="item">
           <div>
-            <div class="item-title"><span class="ag-time">${ev.hora}</span>${escaparHTML(ev.nomePaciente)}</div>
-            <div class="item-sub"><span class="badge ${classeBadgeStatusAgenda(ev.status)}">${ev.status}</span>${ev.observacao ? ' • ' + escaparHTML(ev.observacao) : ''}</div>
+            <div class="item-title"><span class="ag-time">${escaparHTML(ev.hora)}</span>${escaparHTML(ev.nomePaciente)}</div>
+            <div class="item-sub"><span class="badge ${classeBadgeStatusAgenda(ev.status)}">${escaparHTML(ev.status)}</span>${ev.observacao ? ' • ' + escaparHTML(ev.observacao) : ''}</div>
           </div>
           <div style="display:flex;gap:6px;">
-            ${ev.linkWhatsApp ? `<a class="btn btn-outline btn-sm" href="${ev.linkWhatsApp}" target="_blank">WhatsApp</a>` : ''}
-            <button class="btn btn-primary btn-sm" onclick="irParaLancamentoAgenda('${ev.idPaciente}', '${ev.valorCombinado}', '${ev.dataISO}')">Lançar</button>
+            ${ev.linkWhatsApp ? `<a class="btn btn-outline btn-sm" href="${ev.linkWhatsApp}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+            <button class="btn btn-primary btn-sm" onclick="irParaLancamentoAgendaPorId('${escaparAttr(ev.id)}')">Lançar</button>
           </div>
         </div>
       `).join('');
@@ -1951,6 +1890,7 @@
     function renderCalendario() {
       document.getElementById('calMesLabel').textContent = `${NOMES_MESES[agendaMes - 1]} ${agendaAno}`;
 
+      const hojeISO = obterHojeISO();
       const diasComEventos = new Set(agendaEventosAtual.map(ev => String(ev.dataISO || '').trim()));
       const primeiroDiaSemana = new Date(agendaAno, agendaMes - 1, 1).getDay();
       const totalDiasMes = new Date(agendaAno, agendaMes, 0).getDate();
@@ -1962,17 +1902,13 @@
 
       for (let d = 1; d <= totalDiasMes; d++) {
         const iso = `${agendaAno}-${String(agendaMes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const isToday = iso === HOJE_ISO;
-        const isSelected = iso === agendaDiaSelecionado;
-        const temEvento = diasComEventos.has(iso);
-
         const classes = ['cal-day'];
-        if (isToday) classes.push('today');
-        if (isSelected) classes.push('selected');
+        if (iso === hojeISO) classes.push('today');
+        if (iso === agendaDiaSelecionado) classes.push('selected');
 
         html += `<button type="button" class="${classes.join(' ')}" onclick="selecionarDiaAgenda('${iso}')">
           <span>${d}</span>
-          ${temEvento ? '<span class="cal-dot"></span>' : '<span style="height:5px;"></span>'}
+          ${diasComEventos.has(iso) ? '<span class="cal-dot"></span>' : '<span style="height:5px;"></span>'}
         </button>`;
       }
 
@@ -2005,16 +1941,16 @@
         <div class="ag-card">
           <div class="ag-top">
             <div>
-              <div class="item-title"><span class="ag-time">${ev.hora}</span>${escaparHTML(ev.nomePaciente)}</div>
+              <div class="item-title"><span class="ag-time">${escaparHTML(ev.hora)}</span>${escaparHTML(ev.nomePaciente)}</div>
               ${ev.observacao ? `<div class="item-sub" style="margin-top:4px;">${escaparHTML(ev.observacao)}</div>` : ''}
             </div>
-            <span class="badge ${classeBadgeStatusAgenda(ev.status)}" style="cursor:pointer;" onclick="abrirSeletorStatusAgenda('${ev.id}', '${ev.status}')">${ev.status} ▾</span>
+            <span class="badge ${classeBadgeStatusAgenda(ev.status)}" style="cursor:pointer;" onclick="abrirSeletorStatusAgenda('${escaparAttr(ev.id)}', '${escaparAttr(ev.status)}')">${escaparHTML(ev.status)} ▾</span>
           </div>
           <div class="ag-actions">
-            ${ev.linkWhatsApp ? `<a class="btn btn-outline btn-sm" href="${ev.linkWhatsApp}" target="_blank">WhatsApp</a>` : ''}
-            <button type="button" class="btn btn-primary btn-sm" onclick="irParaLancamentoAgenda('${ev.idPaciente}', '${ev.valorCombinado}', '${ev.dataISO}')">Lançar</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="abrirSeletorStatusAgenda('${ev.id}', '${ev.status}')">Status</button>
-            <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmarExclusaoAgendamento('${ev.id}', '${escaparHTML(ev.nomePaciente).replace(/'/g, "\\'")}', '${ev.hora}')">Excluir</button>
+            ${ev.linkWhatsApp ? `<a class="btn btn-outline btn-sm" href="${ev.linkWhatsApp}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+            <button type="button" class="btn btn-primary btn-sm" onclick="irParaLancamentoAgendaPorId('${escaparAttr(ev.id)}')">Lançar</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="abrirSeletorStatusAgenda('${escaparAttr(ev.id)}', '${escaparAttr(ev.status)}')">Status</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmarExclusaoAgendamentoPorId('${escaparAttr(ev.id)}')">Excluir</button>
           </div>
         </div>
       `).join('');
@@ -2025,9 +1961,10 @@
       if (agendaMes < 1) { agendaMes = 12; agendaAno--; }
       if (agendaMes > 12) { agendaMes = 1; agendaAno++; }
 
-      const isMesHoje = (agendaAno === HOJE_DATE.getFullYear() && agendaMes === HOJE_DATE.getMonth() + 1);
+      const hoje = obterHojeDate();
+      const isMesHoje = (agendaAno === hoje.getFullYear() && agendaMes === (hoje.getMonth() + 1));
       agendaDiaSelecionado = isMesHoje
-        ? HOJE_ISO
+        ? obterHojeISO()
         : `${agendaAno}-${String(agendaMes).padStart(2, '0')}-01`;
 
       await carregarAgendaMesUI(true);
@@ -2040,7 +1977,8 @@
         const lista = await chamarAPI('listarAgendaMes', { mesAno: mesAnoStr });
         agendaEventosAtual = lista || [];
 
-        if (agendaAno === HOJE_DATE.getFullYear() && agendaMes === HOJE_DATE.getMonth() + 1) {
+        const hoje = obterHojeDate();
+        if (agendaAno === hoje.getFullYear() && agendaMes === (hoje.getMonth() + 1)) {
           agendaEventosMesCorrente = agendaEventosAtual;
           renderAgendaHojeInicio();
         }
@@ -2056,7 +1994,7 @@
 
     function abrirFormAgenda() {
       definirValorSeletor('agPaciente', '', 'Selecione um paciente...');
-      document.getElementById('agData').value = agendaDiaSelecionado || HOJE_ISO;
+      document.getElementById('agData').value = agendaDiaSelecionado || obterHojeISO();
       definirHoraCampo('agHora', '09:00');
       definirValorSeletor('agRepetir', '1');
       document.getElementById('agObs').value = '';
@@ -2136,10 +2074,13 @@
       }
     }
 
-    function confirmarExclusaoAgendamento(idAgendamento, nomePaciente, hora) {
+    function confirmarExclusaoAgendamentoPorId(idAgendamento) {
+      const ev = agendaEventosAtual.find(x => x.id === idAgendamento);
+      const nome = ev ? ev.nomePaciente : 'este paciente';
+      const hora = ev ? ev.hora : '';
       abrirModalConfirm(
         'Excluir agendamento',
-        `Remover a sessão de ${nomePaciente} às ${hora}?`,
+        `Remover a sessão de ${nome}${hora ? ' às ' + hora : ''}?`,
         async () => {
           showLoader(true);
           try {
@@ -2155,11 +2096,15 @@
       );
     }
 
-    function irParaLancamentoAgenda(idPaciente, valor, dataISO) {
+    function irParaLancamentoAgendaPorId(idAgendamento) {
+      const ev = agendaEventosAtual.find(x => x.id === idAgendamento)
+        || agendaEventosMesCorrente.find(x => x.id === idAgendamento);
+      if (!ev) return;
+
       mudarAba('lancar');
-      definirValorSeletor('lancPaciente', idPaciente);
-      document.getElementById('lancValor').value = valor || ESTADO.valorPadrao;
-      if (dataISO) document.getElementById('lancData').value = dataISO;
+      definirValorSeletor('lancPaciente', ev.idPaciente);
+      document.getElementById('lancValor').value = ev.valorCombinado || ESTADO.valorPadrao;
+      if (ev.dataISO) document.getElementById('lancData').value = ev.dataISO;
       document.getElementById('boxWhatsApp').style.display = 'none';
       toast('Dados da sessão preenchidos!');
     }
@@ -2205,7 +2150,10 @@
         toast('Lançamento salvo!');
         document.getElementById('linkWhatsApp').href = res.linkWhatsApp;
         document.getElementById('boxWhatsApp').style.display = 'block';
-        await recarregarTudo();
+        if (res.resumo) {
+          ESTADO.resumo = res.resumo;
+          renderDashboard();
+        }
       } catch (err) {
         toast(err.message);
       } finally {
@@ -2216,9 +2164,12 @@
     async function marcarPagoUI(idLancamento) {
       showLoader(true);
       try {
-        await chamarAPI('marcarPago', { idLancamento });
+        const res = await chamarAPI('marcarPago', { idLancamento });
         toast('Marcado como Pago!');
-        await recarregarTudo();
+        if (res.resumo) {
+          ESTADO.resumo = res.resumo;
+          renderDashboard();
+        }
       } catch (err) {
         toast(err.message);
       } finally {
@@ -2237,21 +2188,18 @@
         return;
       }
 
-      el.innerHTML = filtrados.map(p => {
-        const jsonPac = JSON.stringify(p).replace(/'/g, '&#39;');
-        return `
+      el.innerHTML = filtrados.map(p => `
         <div class="item">
           <div>
             <div class="item-title">${escaparHTML(p.nome)}</div>
             <div class="item-sub">${moeda(p.valorCombinado)} • ${p.cpfValido ? '<span class="badge badge-ok">CPF OK</span>' : '<span class="badge badge-warn">CPF pendente</span>'}</div>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;">
-            ${temDocs ? `<button type="button" class="btn btn-primary btn-sm" onclick='abrirFormDocs(${jsonPac})'>Docs</button>` : ''}
-            <button type="button" class="btn btn-outline btn-sm" onclick='editarPaciente(${jsonPac})'>Editar</button>
+            ${temDocs ? `<button type="button" class="btn btn-primary btn-sm" onclick="abrirFormDocsPorId('${escaparAttr(p.id)}')">Docs</button>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" onclick="editarPacientePorId('${escaparAttr(p.id)}')">Editar</button>
           </div>
         </div>
-      `;
-      }).join('');
+      `).join('');
     }
 
     function abrirFormPaciente() {
@@ -2267,7 +2215,9 @@
       document.getElementById('formPacienteCard').style.display = 'block';
     }
 
-    function editarPaciente(p) {
+    function editarPacientePorId(idPaciente) {
+      const p = ESTADO.pacientes.find(x => x.id === idPaciente);
+      if (!p) return;
       fecharFormDocs();
       document.getElementById('pacId').value = p.id;
       document.getElementById('pacNome').value = p.nome;
@@ -2301,10 +2251,14 @@
       };
       showLoader(true);
       try {
-        await chamarAPI('salvarPaciente', payload);
+        const res = await chamarAPI('salvarPaciente', payload);
         fecharFormPaciente();
         toast('Paciente salvo!');
-        await recarregarTudo();
+        if (res.pacientes) {
+          ESTADO.pacientes = res.pacientes;
+          renderSelectPacientes();
+          renderPacientes();
+        }
       } catch (err) {
         toast(err.message);
       } finally {
@@ -2320,11 +2274,11 @@
         const box = document.getElementById('resultadoReceita');
         box.style.display = 'block';
         if (res.erros.length === 0) {
-          box.innerHTML = `<span class="badge badge-ok">Auditoria OK (${res.competencia})</span>
+          box.innerHTML = `<span class="badge badge-ok">Auditoria OK (${escaparHTML(res.competencia)})</span>
             <p style="margin-top:8px;font-size:14px;"><b>${res.totalValidos}</b> lançamentos válidos (${moeda(res.valorTotalValido)}).<br>Pendentes de emissão: <b>${res.pendentesEmissao}</b>.</p>`;
         } else {
-          box.innerHTML = `<span class="badge badge-err">${res.erros.length} pendência(s) em ${res.competencia}</span>` +
-            res.erros.map(e => `<div class="item-sub" style="margin-top:6px;">• <b>${escaparHTML(e.paciente)}</b> (linha ${e.linha}): ${escaparHTML(e.motivos)}</div>`).join('');
+          box.innerHTML = `<span class="badge badge-err">${res.erros.length} pendência(s) em ${escaparHTML(res.competencia)}</span>` +
+            res.erros.map(e => `<div class="item-sub" style="margin-top:6px;">• <b>${escaparHTML(e.paciente)}</b>${e.linha ? ` (linha ${e.linha})` : ''}: ${escaparHTML(e.motivos)}</div>`).join('');
         }
       } catch (err) {
         toast(err.message);
@@ -2338,18 +2292,13 @@
       showLoader(true);
       try {
         const res = await chamarAPI('gerarCSV', { competencia });
-        const blob = new Blob([res.conteudoCSV], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = res.nomeArquivo;
-        a.click();
+        baixarArquivoCSV(res.nomeArquivo, res.conteudoCSV);
 
         const box = document.getElementById('resultadoReceita');
         box.style.display = 'block';
         box.innerHTML = `<span class="badge badge-ok">CSV Gerado (${res.quantidade} itens)</span>
           <p style="margin-top:8px;font-size:13px;">Arquivo: ${escaparHTML(res.nomeArquivo)}</p>
-          ${res.urlArquivo ? `<a class="btn btn-outline btn-sm" style="margin-top:8px;" href="${res.urlArquivo}" target="_blank">Abrir cópia no Drive</a>` : ''}`;
+          ${res.urlArquivo ? `<a class="btn btn-outline btn-sm" style="margin-top:8px;" href="${res.urlArquivo}" target="_blank" rel="noopener">Abrir cópia no Drive</a>` : ''}`;
       } catch (err) {
         toast(err.message);
       } finally {
@@ -2367,7 +2316,10 @@
           try {
             const res = await chamarAPI('marcarEmitidos', { competencia });
             toast(`${res.atualizados} itens marcados como emitidos.`);
-            await recarregarTudo();
+            if (res.resumo) {
+              ESTADO.resumo = res.resumo;
+              renderDashboard();
+            }
           } catch (err) {
             toast(err.message);
           } finally {
