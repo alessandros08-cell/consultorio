@@ -1657,15 +1657,34 @@
       document.getElementById('resultadoDoc').style.display = 'none';
     }
 
-    function mostrarResultadoDoc(titulo, res) {
+   function mostrarResultadoDoc(titulo, res) {
       const box = document.getElementById('resultadoDoc');
+      const isDeclaracao = String(titulo).toLowerCase().includes('declara');
+      const urlGov = res.urlAssinadorGov || 'https://assinador.iti.br';
+
       box.style.display = 'block';
-      box.innerHTML = `<span class="badge badge-ok">${escaparHTML(titulo)} salvo no Drive</span>
-        <div class="item-sub" style="margin-top:6px;">${escaparHTML(res.nomeArquivo)}</div>
-        <div class="row-2" style="margin-top:10px;">
-          <a class="btn btn-outline btn-sm" style="width:100%;" href="${res.urlArquivo}" target="_blank">Abrir PDF no Drive</a>
-          <a class="btn btn-primary btn-sm" style="width:100%;" href="${res.linkWhatsApp}" target="_blank">Enviar WhatsApp</a>
-        </div>`;
+
+      if (isDeclaracao) {
+        box.innerHTML = `
+          <span class="badge badge-ok">${escaparHTML(titulo)} salva no Drive</span>
+          <div class="item-sub" style="margin-top:6px;">
+            ${escaparHTML(res.nomeArquivo)}<br>
+            1) Baixe o PDF no Drive • 2) Assine no Gov.br • 3) Envie o arquivo assinado no WhatsApp.
+          </div>
+          <div class="row-2" style="margin-top:10px;">
+            <a class="btn btn-outline btn-sm" style="width:100%;" href="${res.urlArquivo}" target="_blank">1. Abrir PDF</a>
+            <a class="btn btn-primary btn-sm" style="width:100%;" href="${urlGov}" target="_blank">2. Assinar Gov.br</a>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <span class="badge badge-ok">${escaparHTML(titulo)} salvo no Drive</span>
+          <div class="item-sub" style="margin-top:6px;">${escaparHTML(res.nomeArquivo)}</div>
+          <div class="row-2" style="margin-top:10px;">
+            <a class="btn btn-outline btn-sm" style="width:100%;" href="${res.urlArquivo}" target="_blank">Abrir PDF</a>
+            <a class="btn btn-primary btn-sm" style="width:100%;" href="${urlGov}" target="_blank">Assinar Gov.br</a>
+          </div>
+          <a class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;" href="${res.linkWhatsApp}" target="_blank">Enviar p/ leitura no WhatsApp</a>`;
+      }
     }
 
     async function gerarDeclaracaoUI() {
