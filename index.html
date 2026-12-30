@@ -201,13 +201,16 @@
     .cal-month-label {
       font-size: 15px; font-weight: 700; color: var(--primary);
       min-width: 132px; text-align: center; text-transform: capitalize;
+      background: none; border: none; cursor: pointer; padding: 4px 6px;
+      border-radius: 8px;
     }
+    .cal-month-label:active { background: var(--primary-light); }
     .cal-weekdays {
       display: grid; grid-template-columns: repeat(7, 1fr);
       text-align: center; font-size: 11px; font-weight: 700;
       color: var(--muted); margin-bottom: 6px;
     }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; touch-action: pan-y; }
     .cal-day {
       aspect-ratio: 1 / 1;
       border: 1px solid transparent;
@@ -362,6 +365,7 @@
       padding: 10px 12px 12px;
       margin-top: 8px;
     }
+    .oculto { display: none !important; }
   </style>
 </head>
 <body>
@@ -478,10 +482,10 @@
         <div class="cal-header">
           <div class="cal-nav">
             <button type="button" class="cal-nav-btn" onclick="mudarMesAgenda(-1)">‹</button>
-            <div class="cal-month-label" id="calMesLabel">Mês / Ano</div>
+            <button type="button" class="cal-month-label" id="calMesLabel" onclick="abrirSeletorMesAgenda()">Mês / Ano</button>
             <button type="button" class="cal-nav-btn" onclick="mudarMesAgenda(1)">›</button>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" onclick="abrirFormAgenda()">+ Agendar</button>
+          <button type="button" id="btnToggleAgenda" class="btn btn-primary btn-sm" onclick="alternarFormAgenda()">+ Agendar</button>
         </div>
 
         <div class="cal-weekdays">
@@ -491,7 +495,7 @@
       </div>
 
       <!-- FORMULÁRIO DE NOVO AGENDAMENTO -->
-      <div id="formAgendaCard" class="card" style="display:none;">
+      <div id="formAgendaCard" class="card oculto">
         <div class="item-title" style="margin-bottom:4px;">Novo Agendamento</div>
 
         <label>Paciente</label>
@@ -539,6 +543,7 @@
       </div>
 
       <input type="hidden" id="agStatusEdit" value="Agendado">
+      <input type="hidden" id="agMesRapido" value="">
     </section>
 
     <!-- ABA LANÇAR RECEITA -->
@@ -965,6 +970,10 @@
     let idAgendamentoStatusAlvo = '';
     let despesasResumoAtual = null;
 
+    let CACHE_AGENDA_MES = {};
+    let timerAgendaBusca = null;
+    let agendaReqSeq = 0;
+
     const NOMES_MESES = [
       'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
@@ -986,6 +995,7 @@
     const OPCOES_SELETORES = {
       lancPaciente: { titulo: 'Selecionar Paciente', opcoes: [], onChange: preencherValorPaciente },
       agPaciente: { titulo: 'Selecionar Paciente', opcoes: [] },
+      agMesRapido: { titulo: 'Ir para o Mês', opcoes: [], onChange: aplicarMesAgendaRapido },
       agRepetir: {
         titulo: 'Repetição Semanal',
         opcoes: [
@@ -1127,6 +1137,7 @@
       document.getElementById('despData').value = hoje;
       document.getElementById('docDecData').value = hoje;
       popularAnosSeletor();
+      inicializarSwipeCalendario();
 
       const params = new URLSearchParams(window.location.search);
 
@@ -1446,6 +1457,7 @@
     }
 
     function mudarAba(nome) {
+      fecharFormAgenda();
       document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + nome).classList.add('active');
@@ -1471,6 +1483,10 @@
       document.getElementById('cardAgendaInicio').style.display = temAgenda ? 'block' : 'none';
 
       if (temAgenda) {
+        CACHE_AGENDA_MES = {};
+        if (res.competenciaAtual) {
+          CACHE_AGENDA_MES[res.competenciaAtual] = res.agendaMes || [];
+        }
         agendaEventosMesCorrente = res.agendaMes || [];
         renderAgendaHojeInicio();
 
@@ -1480,7 +1496,7 @@
           renderCalendario();
           renderAgendaDia();
         } else {
-          await carregarAgendaMesUI(false);
+          await carregarAgendaMesUI(false, true);
         }
       }
 
@@ -1855,8 +1871,71 @@
     }
 
     /* =====================================================================
-     * AGENDA PRÓPRIA
+     * AGENDA PRÓPRIA (SWIPE + CACHE + SELETOR RÁPIDO DE MÊS)
      * ===================================================================== */
+    function inicializarSwipeCalendario() {
+      const grid = document.getElementById('calGrid');
+      if (!grid) return;
+      let startX = 0, startY = 0;
+
+      grid.addEventListener('touchstart', (e) => {
+        const t = e.changedTouches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+      }, { passive: true });
+
+      grid.addEventListener('touchend', (e) => {
+        const t = e.changedTouches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          mudarMesAgenda(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
+    function abrirSeletorMesAgenda() {
+      const hoje = obterHojeDate();
+      const opcoes = [{ value: 'HOJE', label: 'Hoje (Mês atual)' }];
+
+      for (let offset = -6; offset <= 12; offset++) {
+        const dt = new Date(hoje.getFullYear(), hoje.getMonth() + offset, 1);
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const aaaa = dt.getFullYear();
+        opcoes.push({
+          value: `${mm}/${aaaa}`,
+          label: `${NOMES_MESES[dt.getMonth()]} ${aaaa}`
+        });
+      }
+
+      OPCOES_SELETORES.agMesRapido.opcoes = opcoes;
+      document.getElementById('agMesRapido').value = `${String(agendaMes).padStart(2, '0')}/${agendaAno}`;
+      abrirSeletor('agMesRapido');
+    }
+
+    function aplicarMesAgendaRapido() {
+      const val = document.getElementById('agMesRapido').value;
+      if (!val) return;
+
+      if (val === 'HOJE') {
+        const hoje = obterHojeDate();
+        agendaAno = hoje.getFullYear();
+        agendaMes = hoje.getMonth() + 1;
+        agendaDiaSelecionado = obterHojeISO();
+      } else {
+        const [mm, aaaa] = val.split('/').map(Number);
+        agendaMes = mm;
+        agendaAno = aaaa;
+        const hoje = obterHojeDate();
+        const isMesHoje = (agendaAno === hoje.getFullYear() && agendaMes === (hoje.getMonth() + 1));
+        agendaDiaSelecionado = isMesHoje
+          ? obterHojeISO()
+          : `${agendaAno}-${String(agendaMes).padStart(2, '0')}-01`;
+      }
+
+      trocarMesAgendaRapido();
+    }
+
     function classeBadgeStatusAgenda(status) {
       if (status === 'Confirmado' || status === 'Realizado') return 'badge-ok';
       if (status === 'Faltou') return 'badge-err';
@@ -1956,7 +2035,7 @@
       `).join('');
     }
 
-    async function mudarMesAgenda(delta) {
+    function mudarMesAgenda(delta) {
       agendaMes += delta;
       if (agendaMes < 1) { agendaMes = 12; agendaAno--; }
       if (agendaMes > 12) { agendaMes = 1; agendaAno++; }
@@ -1967,15 +2046,47 @@
         ? obterHojeISO()
         : `${agendaAno}-${String(agendaMes).padStart(2, '0')}-01`;
 
-      await carregarAgendaMesUI(true);
+      trocarMesAgendaRapido();
     }
 
-    async function carregarAgendaMesUI(usarLoader = true) {
+    function trocarMesAgendaRapido() {
+      const chave = `${String(agendaMes).padStart(2, '0')}/${agendaAno}`;
+
+      if (CACHE_AGENDA_MES[chave]) {
+        agendaEventosAtual = CACHE_AGENDA_MES[chave];
+        renderCalendario();
+        renderAgendaDia();
+        return;
+      }
+
+      agendaEventosAtual = [];
+      renderCalendario();
+      renderAgendaDia();
+      document.getElementById('listaAgendaDia').innerHTML = '<div class="item-sub">Carregando agendamentos...</div>';
+
+      clearTimeout(timerAgendaBusca);
+      timerAgendaBusca = setTimeout(() => carregarAgendaMesUI(false, true), 280);
+    }
+
+    async function carregarAgendaMesUI(usarLoader = true, forcarRede = false) {
       const mesAnoStr = `${String(agendaMes).padStart(2, '0')}/${agendaAno}`;
+
+      if (!forcarRede && CACHE_AGENDA_MES[mesAnoStr]) {
+        agendaEventosAtual = CACHE_AGENDA_MES[mesAnoStr];
+        renderCalendario();
+        renderAgendaDia();
+        return;
+      }
+
+      const seqAtual = ++agendaReqSeq;
       if (usarLoader) showLoader(true);
       try {
         const lista = await chamarAPI('listarAgendaMes', { mesAno: mesAnoStr });
-        agendaEventosAtual = lista || [];
+        CACHE_AGENDA_MES[mesAnoStr] = lista || [];
+
+        if (seqAtual !== agendaReqSeq) return;
+
+        agendaEventosAtual = CACHE_AGENDA_MES[mesAnoStr];
 
         const hoje = obterHojeDate();
         if (agendaAno === hoje.getFullYear() && agendaMes === (hoje.getMonth() + 1)) {
@@ -1986,9 +2097,18 @@
         renderCalendario();
         renderAgendaDia();
       } catch (err) {
-        toast(err.message);
+        if (seqAtual === agendaReqSeq) toast(err.message);
       } finally {
         if (usarLoader) showLoader(false);
+      }
+    }
+
+    function alternarFormAgenda() {
+      const card = document.getElementById('formAgendaCard');
+      if (card.classList.contains('oculto')) {
+        abrirFormAgenda();
+      } else {
+        fecharFormAgenda();
       }
     }
 
@@ -1998,11 +2118,19 @@
       definirHoraCampo('agHora', '09:00');
       definirValorSeletor('agRepetir', '1');
       document.getElementById('agObs').value = '';
-      document.getElementById('formAgendaCard').style.display = 'block';
+
+      const card = document.getElementById('formAgendaCard');
+      card.classList.remove('oculto');
+      const btn = document.getElementById('btnToggleAgenda');
+      if (btn) btn.textContent = 'Fechar';
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function fecharFormAgenda() {
-      document.getElementById('formAgendaCard').style.display = 'none';
+      const card = document.getElementById('formAgendaCard');
+      if (card) card.classList.add('oculto');
+      const btn = document.getElementById('btnToggleAgenda');
+      if (btn) btn.textContent = '+ Agendar';
     }
 
     async function salvarAgendamentoUI(forcarConflito = false) {
@@ -2041,7 +2169,8 @@
         agendaAno = y;
         agendaMes = m;
         agendaDiaSelecionado = payload.dataISO;
-        await carregarAgendaMesUI(false);
+        CACHE_AGENDA_MES = {};
+        await carregarAgendaMesUI(false, true);
       } catch (err) {
         toast(err.message);
       } finally {
@@ -2066,7 +2195,8 @@
           status: novoStatus
         });
         toast(`Status atualizado: ${novoStatus}`);
-        await carregarAgendaMesUI(false);
+        delete CACHE_AGENDA_MES[`${String(agendaMes).padStart(2, '0')}/${agendaAno}`];
+        await carregarAgendaMesUI(false, true);
       } catch (err) {
         toast(err.message);
       } finally {
@@ -2086,7 +2216,8 @@
           try {
             await chamarAPI('excluirAgendamento', { idAgendamento });
             toast('Agendamento removido.');
-            await carregarAgendaMesUI(false);
+            delete CACHE_AGENDA_MES[`${String(agendaMes).padStart(2, '0')}/${agendaAno}`];
+            await carregarAgendaMesUI(false, true);
           } catch (err) {
             toast(err.message);
           } finally {
