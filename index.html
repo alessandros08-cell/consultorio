@@ -40,22 +40,55 @@
       background: var(--bg);
       display: none; align-items: center; justify-content: center;
       padding: 20px; z-index: 200;
+      overflow-y: auto;
     }
     .login-card {
       background: #fff;
-      width: 100%; max-width: 380px;
+      width: 100%; max-width: 400px;
       border-radius: 18px;
-      padding: 26px 22px;
+      padding: 24px 20px;
       border: 1px solid var(--border);
       box-shadow: 0 10px 30px rgba(0,0,0,0.06);
       text-align: center;
+      margin: auto;
     }
     .login-card h2 { font-size: 19px; color: var(--primary); margin-bottom: 6px; }
-    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.45; }
+    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
     .pin-input { text-align: center; font-size: 18px; letter-spacing: 3px; font-weight: 600; }
     .link-subtle {
       display: inline-block; margin-top: 14px; font-size: 12px; color: var(--muted);
       background: none; border: none; text-decoration: underline; cursor: pointer;
+    }
+
+    /* Checkboxes de módulos no painel Admin */
+    .mod-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+      text-align: left;
+    }
+    .mod-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+      cursor: pointer;
+    }
+    .mod-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      padding: 0;
+      margin: 0;
+      accent-color: var(--primary);
+      flex-shrink: 0;
     }
 
     header {
@@ -68,10 +101,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     header h1 { font-size: 17px; font-weight: 600; }
     header span { font-size: 12px; opacity: 0.85; }
-    .hdr-actions { display: flex; gap: 6px; }
+    .hdr-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
     main { max-width: 560px; margin: 0 auto; padding: 14px; }
     .tab { display: none; }
@@ -391,19 +425,58 @@
     </div>
   </div>
 
-  <!-- GERADOR DE LINK MÁGICO (ACESSÍVEL VIA ?admin=1) -->
+  <!-- PAINEL ADMIN (ACESSÍVEL VIA ?admin=1): LINK MÁGICO + GERADOR DE CHAVE OFFLINE -->
   <div id="telaAdmin" class="fullscreen-overlay">
     <div class="login-card">
-      <h2>Gerador de Link Mágico</h2>
-      <p>Cole a URL <b>/exec</b> da planilha do cliente para gerar o link de ativação em 1 clique.</p>
-      <label>URL /exec do cliente</label>
-      <input type="url" id="adminExecUrl" placeholder="https://script.google.com/macros/s/.../exec">
-      <button class="btn btn-primary" onclick="gerarLinkMagico()">Gerar Link Mágico</button>
-      <div id="boxLinkGerado" style="display:none;margin-top:14px;">
-        <label>Envie este link no WhatsApp do cliente:</label>
-        <textarea id="outputLinkMagico" rows="3" readonly style="font-size:12px;"></textarea>
-        <button class="btn btn-outline" onclick="copiarLinkMagico()">Copiar Link</button>
+      <h2>Painel do Produtor</h2>
+      <div class="doc-switch" style="margin-bottom:14px;">
+        <button type="button" id="btnAdminTabLink" class="btn btn-primary" onclick="alternarAbaAdmin('link')">Link Mágico</button>
+        <button type="button" id="btnAdminTabChave" class="btn btn-outline" onclick="alternarAbaAdmin('chave')">Gerar Chave</button>
       </div>
+
+      <!-- SUB-PAINEL 1: LINK MÁGICO -->
+      <div id="painelAdminLink">
+        <p>Cole a URL <b>/exec</b> da planilha do cliente para gerar o link de ativação em 1 clique.</p>
+        <label>URL /exec do cliente</label>
+        <input type="url" id="adminExecUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        <button class="btn btn-primary" onclick="gerarLinkMagico()">Gerar Link Mágico</button>
+        <div id="boxLinkGerado" style="display:none;margin-top:14px;">
+          <label>Envie este link no WhatsApp do cliente:</label>
+          <textarea id="outputLinkMagico" rows="3" readonly style="font-size:12px;"></textarea>
+          <button class="btn btn-outline" onclick="copiarLinkMagico()">Copiar Link</button>
+        </div>
+      </div>
+
+      <!-- SUB-PAINEL 2: GERADOR DE CHAVE OFFLINE -->
+      <div id="painelAdminChave" style="display:none;">
+        <p>Gere uma chave vinculada ao CPF do profissional para liberar os módulos extras sem mexer na planilha.</p>
+
+        <label>Frase secreta (igual à do 05_WebApp_Backend.gs)</label>
+        <input type="password" id="adminSegredo" placeholder="Salva só neste aparelho">
+
+        <label>CPF do profissional (cliente)</label>
+        <input type="tel" id="adminCpfCliente" maxlength="14" placeholder="000.000.000-00" oninput="this.value = mascaraCPF(this.value)">
+
+        <label>Módulos a liberar</label>
+        <div class="mod-grid">
+          <label class="mod-check"><input type="checkbox" id="chkModAgenda" checked> Agenda</label>
+          <label class="mod-check"><input type="checkbox" id="chkModCaixa" checked> Livro-Caixa</label>
+          <label class="mod-check"><input type="checkbox" id="chkModDocs" checked> Documentos</label>
+          <label class="mod-check"><input type="checkbox" id="chkModAnamnese" checked> Anamnese</label>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="gerarChaveLicencaAdmin()">Gerar Chave de Liberação</button>
+
+        <div id="boxChaveGerada" style="display:none;margin-top:14px;">
+          <label>Chave gerada:</label>
+          <input type="text" id="outputChaveGerada" readonly class="pin-input" style="font-size:16px;letter-spacing:1.5px;color:var(--primary);">
+          <div class="row-2" style="margin-top:8px;">
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="copiarChaveGerada()">Copiar Chave</button>
+            <a id="btnWhatsChave" class="btn btn-primary btn-sm" style="width:100%;" target="_blank" rel="noopener">Enviar WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
       <button type="button" class="link-subtle" onclick="fecharAdmin()">Voltar para o aplicativo</button>
     </div>
   </div>
@@ -414,6 +487,7 @@
       <span id="hdrCompetencia">Carregando...</span>
     </div>
     <div class="hdr-actions">
+      <button id="btnPlanoHdr" class="btn btn-sm" style="display:none;background:rgba(255,255,255,0.24);color:#fff;" onclick="abrirModalLicenca()">Upgrade</button>
       <button class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;" onclick="recarregarTudo()">Atualizar</button>
       <button class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="sairApp()">Sair</button>
     </div>
@@ -907,6 +981,21 @@
     </div>
   </div>
 
+  <!-- Modal de Ativação de Chave / Upgrade -->
+  <div id="modalLicenca" class="modal-overlay" onclick="if(event.target.id==='modalLicenca') fecharModalLicenca()">
+    <div class="modal-box">
+      <div class="modal-title">Ativar Módulos Extras</div>
+      <div class="modal-msg" id="txtPlanoAtualModal" style="margin-bottom:10px;">Plano atual: Essencial</div>
+      <label style="margin-top:0;">Chave de Liberação</label>
+      <input type="text" id="inputChaveLicenca" placeholder="GC-COMP-XXXXXXXX" style="text-transform:uppercase;text-align:center;font-weight:700;letter-spacing:1px;" oninput="this.value = this.value.toUpperCase()">
+      <div class="item-sub" style="margin-top:6px;margin-bottom:14px;">Certifique-se de que seu CPF esteja preenchido na aba Configurações da planilha.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="fecharModalLicenca()">Fechar</button>
+        <button type="button" class="btn btn-primary" onclick="ativarLicencaUI()">Ativar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Menu Bottom-Sheet -->
   <div id="sheetPicker" class="sheet-overlay" onclick="if(event.target.id==='sheetPicker') fecharSeletor()">
     <div class="sheet-box">
@@ -942,12 +1031,11 @@
   <div id="toast"></div>
 
   <script>
-    // Remove PIN legado se existir de versões anteriores
     localStorage.removeItem('consultorio_pin');
 
     let API_URL = localStorage.getItem('consultorio_api_url') || '';
     let TOKEN_SALVO = localStorage.getItem('consultorio_token') || '';
-    let ESTADO = { pacientes: [], resumo: {}, agendaMes: [], despesasMes: null, modulos: {}, linkAnamnese: '', valorPadrao: 200, competenciaAtual: '' };
+    let ESTADO = { plano: 'Essencial', pacientes: [], resumo: {}, agendaMes: [], despesasMes: null, modulos: {}, linkAnamnese: '', valorPadrao: 200, competenciaAtual: '' };
     let seletorInicializado = false;
     let acaoModalPendente = null;
     let seletorAtualId = null;
@@ -1142,6 +1230,8 @@
       const params = new URLSearchParams(window.location.search);
 
       if (params.get('admin') === '1') {
+        const segSalvo = localStorage.getItem('consultorio_admin_segredo') || '';
+        document.getElementById('adminSegredo').value = segSalvo;
         document.getElementById('telaAdmin').style.display = 'flex';
         return;
       }
@@ -1199,7 +1289,17 @@
       );
     }
 
-    /* Gerador de Link Mágico (Admin) */
+    /* =====================================================================
+     * PAINEL ADMIN (?admin=1): LINK MÁGICO + GERADOR DE CHAVE OFFLINE
+     * ===================================================================== */
+    function alternarAbaAdmin(aba) {
+      const isLink = aba === 'link';
+      document.getElementById('painelAdminLink').style.display = isLink ? 'block' : 'none';
+      document.getElementById('painelAdminChave').style.display = isLink ? 'none' : 'block';
+      document.getElementById('btnAdminTabLink').className = isLink ? 'btn btn-primary' : 'btn btn-outline';
+      document.getElementById('btnAdminTabChave').className = isLink ? 'btn btn-outline' : 'btn btn-primary';
+    }
+
     function gerarLinkMagico() {
       const urlExec = document.getElementById('adminExecUrl').value.trim();
       if (!urlExec.startsWith('https://script.google.com/macros/s/') || !urlExec.endsWith('/exec')) {
@@ -1217,10 +1317,92 @@
       navigator.clipboard.writeText(campo.value).then(() => toast('Link Mágico copiado!'));
     }
 
+    async function sha256HexBrowser(texto) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('Abra o painel pelo endereço HTTPS (GitHub Pages) para gerar a chave.');
+      }
+      const data = new TextEncoder().encode(String(texto));
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('')
+        .toUpperCase();
+    }
+
+    async function gerarChaveLicencaAdmin() {
+      const segredo = document.getElementById('adminSegredo').value.trim();
+      const cpfDigitos = document.getElementById('adminCpfCliente').value.replace(/\D/g, '');
+
+      if (!segredo) return toast('Informe a frase secreta configurada na planilha-matriz.');
+      if (cpfDigitos.length !== 11) return toast('Informe um CPF válido com 11 dígitos.');
+
+      const codigos = [];
+      if (document.getElementById('chkModAgenda').checked) codigos.push('A');
+      if (document.getElementById('chkModCaixa').checked) codigos.push('C');
+      if (document.getElementById('chkModDocs').checked) codigos.push('D');
+      if (document.getElementById('chkModAnamnese').checked) codigos.push('N');
+
+      if (!codigos.length) return toast('Selecione pelo menos um módulo para liberar.');
+
+      const codigoPlano = codigos.length === 4 ? 'COMP' : codigos.sort().join('');
+
+      try {
+        localStorage.setItem('consultorio_admin_segredo', segredo);
+        const hash = (await sha256HexBrowser(`${segredo}|${cpfDigitos}|${codigoPlano}`)).slice(0, 8);
+        const chaveFinal = `GC-${codigoPlano}-${hash}`;
+
+        document.getElementById('outputChaveGerada').value = chaveFinal;
+        const msgWhats = `Olá! Aqui está a sua chave de liberação do Gestão de Consultório:\n\n*${chaveFinal}*\n\nPara ativar, abra o aplicativo no celular, toque em *Upgrade* no canto superior e cole esta chave.`;
+        document.getElementById('btnWhatsChave').href = `https://wa.me/?text=${encodeURIComponent(msgWhats)}`;
+        document.getElementById('boxChaveGerada').style.display = 'block';
+        toast('Chave gerada com sucesso!');
+      } catch (err) {
+        toast(err.message);
+      }
+    }
+
+    function copiarChaveGerada() {
+      const val = document.getElementById('outputChaveGerada').value;
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(() => toast('Chave copiada!'));
+    }
+
     function fecharAdmin() {
       window.history.replaceState({}, document.title, window.location.pathname);
       document.getElementById('telaAdmin').style.display = 'none';
       iniciarFluxoAcesso();
+    }
+
+    /* =====================================================================
+     * ATIVAÇÃO DE LICENÇA PELO CLIENTE NO APP
+     * ===================================================================== */
+    function abrirModalLicenca() {
+      document.getElementById('txtPlanoAtualModal').textContent = `Plano atual: ${ESTADO.plano || 'Essencial'}`;
+      document.getElementById('inputChaveLicenca').value = '';
+      document.getElementById('modalLicenca').style.display = 'flex';
+    }
+
+    function fecharModalLicenca() {
+      document.getElementById('modalLicenca').style.display = 'none';
+    }
+
+    async function ativarLicencaUI() {
+      const chave = document.getElementById('inputChaveLicenca').value.trim().toUpperCase();
+      if (!chave) return toast('Cole a chave de liberação.');
+
+      showLoader(true);
+      try {
+        const res = await chamarAPI('ativarLicenca', { chave });
+        fecharModalLicenca();
+        if (res.inicial) {
+          await aplicarEstadoInicial(res.inicial, false);
+        }
+        toast(`Plano ${res.plano} ativado com sucesso!`);
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        showLoader(false);
+      }
     }
 
     /* Comunicação com a API (Token de Sessão) */
@@ -1469,6 +1651,13 @@
       ESTADO = res;
       document.getElementById('hdrProfissional').textContent = res.profissional;
       document.getElementById('hdrCompetencia').textContent = 'Competência ' + res.competenciaAtual;
+
+      // Exibe botão "Upgrade" no topo apenas se ainda não estiver no plano Completo
+      const btnPlano = document.getElementById('btnPlanoHdr');
+      if (btnPlano) {
+        btnPlano.style.display = (res.plano === 'Completo') ? 'none' : 'inline-flex';
+      }
+
       if (!seletorInicializado) {
         definirSeletorCompetencia(res.competenciaAtual);
         seletorInicializado = true;
