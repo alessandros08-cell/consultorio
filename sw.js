@@ -4,7 +4,7 @@
  * - Manifest e ícones: Cache-First (carregamento instantâneo)
  * - Chamadas POST / Google Apps Script: sempre direto na rede
  */
-const CACHE_NAME = 'consultorio-v4';
+const CACHE_NAME = 'consultorio-v5';
 const ASSETS_SHELL = [
   './',
   './index.html',
