@@ -409,7 +409,6 @@
         padding-bottom: 36px;
       }
 
-      /* Faixa superior fixa de ponta a ponta */
       header {
         position: fixed;
         top: 0;
@@ -426,7 +425,6 @@
       .hdr-actions { gap: 8px; }
       .hdr-actions .btn-sm { padding: 8px 14px; font-size: 13px; }
 
-      /* Menu lateral elegante começando ABAIXO da faixa superior */
       nav {
         position: fixed;
         top: var(--header-h);
@@ -479,7 +477,6 @@
         flex-shrink: 0;
       }
 
-      /* Área principal livre à direita do menu lateral */
       main {
         max-width: none !important;
         width: auto;
@@ -499,7 +496,6 @@
         box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       }
 
-      /* Bottom-sheets viram modais centralizados no computador */
       .sheet-overlay {
         align-items: center;
         padding: 20px;
@@ -520,7 +516,6 @@
         left: calc(50% + (var(--sidebar-w) / 2));
       }
 
-      /* Hover suave para mouse */
       .btn-primary:hover { filter: brightness(1.08); }
       .btn-outline:hover { background: #D7E6E6; }
       .btn-danger-soft:hover { background: #FEB2B2; }
@@ -534,7 +529,6 @@
         max-width: 1120px;
       }
 
-      /* INÍCIO: Indicadores à esquerda + Últimos lançamentos amplo à direita */
       #tab-inicio.active {
         display: grid;
         grid-template-columns: 420px minmax(0, 1fr);
@@ -559,7 +553,6 @@
         margin-bottom: 0;
       }
 
-      /* AGENDA: Calendário à esquerda + Novo Agendamento e Sessões do dia amplos à direita */
       #tab-agenda.active {
         display: grid;
         grid-template-columns: 400px minmax(0, 1fr);
@@ -579,16 +572,9 @@
         margin-bottom: 0;
       }
 
-      /* LANÇAR E RECEITA SAÚDE: Coluna central limpa e focada */
-      #tab-lancar.active {
-        max-width: 620px;
-      }
+      #tab-lancar.active { max-width: 620px; }
+      #tab-receita.active { max-width: 680px; }
 
-      #tab-receita.active {
-        max-width: 680px;
-      }
-
-      /* LIVRO-CAIXA: Resumo/Form/Categorias à esquerda + Lista de despesas ampla à direita */
       #tab-despesas.active {
         display: grid;
         grid-template-columns: 420px minmax(0, 1fr);
@@ -609,7 +595,6 @@
         margin-bottom: 0;
       }
 
-      /* PACIENTES: Busca/Form/Docs à esquerda + Lista de pacientes ampla à direita */
       #tab-pacientes.active {
         display: grid;
         grid-template-columns: 420px minmax(0, 1fr);
@@ -1269,6 +1254,11 @@
     let seletorAtualId = null;
     let campoHoraAlvoId = 'agHora';
 
+    // Controle da sincronização automática silenciosa
+    const INTERVALO_SYNC_SILENCIOSA_MS = 60000; // 60 segundos
+    let ultimaSincronizacaoMs = 0;
+    let sincronizandoSilenciosamente = false;
+
     function obterHojeDate() { return new Date(); }
     function formatarDataISO(dt) {
       const y = dt.getFullYear();
@@ -1442,6 +1432,67 @@
       return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
+    /* =====================================================================
+     * SINCRONIZAÇÃO AUTOMÁTICA SILENCIOSA (COM 3 TRAVAS DE SEGURANÇA)
+     * ===================================================================== */
+    function elementoVisivel(id) {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      return window.getComputedStyle(el).display !== 'none';
+    }
+
+    function estaEditandoOuOcupado() {
+      const bloqueios = [
+        'telaAtivacao', 'telaLogin', 'telaAdmin',
+        'modalConfirm', 'modalLicenca',
+        'sheetPicker', 'timePickerSheet', 'loader',
+        'formAgendaCard', 'formDespesaCard', 'formPacienteCard', 'formDocsCard'
+      ];
+      if (bloqueios.some(elementoVisivel)) return true;
+
+      const ativo = document.activeElement;
+      if (ativo && (ativo.tagName === 'INPUT' || ativo.tagName === 'TEXTAREA')) {
+        return true;
+      }
+      return false;
+    }
+
+    async function sincronizarSilenciosamente() {
+      if (sincronizandoSilenciosamente) return;
+      if (!API_URL || !TOKEN_SALVO) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      // Trava 1: intervalo mínimo de 60 segundos
+      if (Date.now() - ultimaSincronizacaoMs < INTERVALO_SYNC_SILENCIOSA_MS) return;
+      // Trava 2: pausa se houver formulário, modal ou campo em edição
+      if (estaEditandoOuOcupado()) return;
+
+      sincronizandoSilenciosamente = true;
+      try {
+        const res = await chamarAPI('carregarInicial', { competencia: '' });
+        if (!estaEditandoOuOcupado()) {
+          await aplicarEstadoInicial(res, false, true);
+        }
+      } catch (e) {
+        // Trava 3: falha silenciosa (sem exibir erro na tela se sinal oscilar)
+      } finally {
+        sincronizandoSilenciosamente = false;
+      }
+    }
+
+    function inicializarSyncSilenciosa() {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          sincronizarSilenciosamente();
+        }
+      });
+      window.addEventListener('focus', () => {
+        sincronizarSilenciosamente();
+      });
+      window.addEventListener('online', () => {
+        sincronizarSilenciosamente();
+      });
+    }
+
     window.onload = () => {
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1454,6 +1505,7 @@
       document.getElementById('docDecData').value = hoje;
       popularAnosSeletor();
       inicializarSwipeCalendario();
+      inicializarSyncSilenciosa();
 
       const params = new URLSearchParams(window.location.search);
 
@@ -1869,11 +1921,12 @@
       document.getElementById('tab-' + nome).classList.add('active');
       const navBtn = document.querySelector(`nav button[data-tab="${nome}"]`);
       if (navBtn) navBtn.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.scrollTo(0, 0);
     }
 
-    async function aplicarEstadoInicial(res, ocultarLoginSeOk = false) {
+    async function aplicarEstadoInicial(res, ocultarLoginSeOk = false, silencioso = false) {
       ESTADO = res;
+      ultimaSincronizacaoMs = Date.now();
       document.getElementById('hdrProfissional').textContent = res.profissional;
       document.getElementById('hdrCompetencia').textContent = 'Competência ' + res.competenciaAtual;
 
@@ -1909,7 +1962,7 @@
           renderCalendario();
           renderAgendaDia();
         } else {
-          await carregarAgendaMesUI(false, true);
+          await carregarAgendaMesUI(false, true, silencioso);
         }
       }
 
@@ -1924,7 +1977,7 @@
           despesasResumoAtual = res.despesasMes;
           renderLivroCaixa();
         } else {
-          await carregarDespesasMesUI(false);
+          await carregarDespesasMesUI(false, silencioso);
         }
       }
 
@@ -1947,7 +2000,7 @@
       showLoader(true);
       try {
         const res = await chamarAPI('carregarInicial', { competencia: '' });
-        await aplicarEstadoInicial(res, ocultarLoginSeOk);
+        await aplicarEstadoInicial(res, ocultarLoginSeOk, false);
         return true;
       } catch (err) {
         toast(err.message);
@@ -2122,10 +2175,10 @@
 
     function fecharFormDespesa() { document.getElementById('formDespesaCard').style.display = 'none'; }
 
-    async function carregarDespesasMesUI(usarLoader = true) {
+    async function carregarDespesasMesUI(usarLoader = true, silencioso = false) {
       const comp = obterCompetenciaDespesaSelecionada();
       const boxCsv = document.getElementById('resultadoLivroCaixa');
-      if (boxCsv) boxCsv.style.display = 'none';
+      if (boxCsv && !silencioso) boxCsv.style.display = 'none';
 
       if (usarLoader) showLoader(true);
       try {
@@ -2137,7 +2190,7 @@
           renderResumoCaixaInicio(res);
         }
       } catch (err) {
-        toast(err.message);
+        if (!silencioso) toast(err.message);
       } finally {
         if (usarLoader) showLoader(false);
       }
@@ -2209,6 +2262,7 @@
         const res = await chamarAPI('salvarDespesa', payload);
         fecharFormDespesa();
         toast('Despesa registrada!');
+        ultimaSincronizacaoMs = Date.now();
 
         if (res.competencia && res.competencia.includes('/')) {
           const [mm, aaaa] = res.competencia.split('/');
@@ -2234,6 +2288,7 @@
           try {
             await chamarAPI('excluirDespesa', { idDespesa });
             toast('Despesa removida.');
+            ultimaSincronizacaoMs = Date.now();
             await carregarDespesasMesUI(false);
           } catch (err) {
             toast(err.message);
@@ -2471,7 +2526,7 @@
       timerAgendaBusca = setTimeout(() => carregarAgendaMesUI(false, true), 280);
     }
 
-    async function carregarAgendaMesUI(usarLoader = true, forcarRede = false) {
+    async function carregarAgendaMesUI(usarLoader = true, forcarRede = false, silencioso = false) {
       const mesAnoStr = `${String(agendaMes).padStart(2, '0')}/${agendaAno}`;
 
       if (!forcarRede && CACHE_AGENDA_MES[mesAnoStr]) {
@@ -2500,7 +2555,7 @@
         renderCalendario();
         renderAgendaDia();
       } catch (err) {
-        if (seqAtual === agendaReqSeq) toast(err.message);
+        if (!silencioso && seqAtual === agendaReqSeq) toast(err.message);
       } finally {
         if (usarLoader) showLoader(false);
       }
@@ -2567,6 +2622,7 @@
 
         fecharFormAgenda();
         toast(res.criados > 1 ? `${res.criados} sessões agendadas!` : 'Sessão agendada!');
+        ultimaSincronizacaoMs = Date.now();
 
         const [y, m] = payload.dataISO.split('-').map(Number);
         agendaAno = y;
@@ -2598,6 +2654,7 @@
           status: novoStatus
         });
         toast(`Status atualizado: ${novoStatus}`);
+        ultimaSincronizacaoMs = Date.now();
         delete CACHE_AGENDA_MES[`${String(agendaMes).padStart(2, '0')}/${agendaAno}`];
         await carregarAgendaMesUI(false, true);
       } catch (err) {
@@ -2619,6 +2676,7 @@
           try {
             await chamarAPI('excluirAgendamento', { idAgendamento });
             toast('Agendamento removido.');
+            ultimaSincronizacaoMs = Date.now();
             delete CACHE_AGENDA_MES[`${String(agendaMes).padStart(2, '0')}/${agendaAno}`];
             await carregarAgendaMesUI(false, true);
           } catch (err) {
@@ -2680,6 +2738,7 @@
       try {
         const res = await chamarAPI('registrarLancamento', payload);
         toast('Lançamento salvo!');
+        ultimaSincronizacaoMs = Date.now();
         document.getElementById('linkWhatsApp').href = res.linkWhatsApp;
         document.getElementById('boxWhatsApp').style.display = 'block';
         if (res.resumo) {
@@ -2698,6 +2757,7 @@
       try {
         const res = await chamarAPI('marcarPago', { idLancamento });
         toast('Marcado como Pago!');
+        ultimaSincronizacaoMs = Date.now();
         if (res.resumo) {
           ESTADO.resumo = res.resumo;
           renderDashboard();
@@ -2786,6 +2846,7 @@
         const res = await chamarAPI('salvarPaciente', payload);
         fecharFormPaciente();
         toast('Paciente salvo!');
+        ultimaSincronizacaoMs = Date.now();
         if (res.pacientes) {
           ESTADO.pacientes = res.pacientes;
           renderSelectPacientes();
@@ -2848,6 +2909,7 @@
           try {
             const res = await chamarAPI('marcarEmitidos', { competencia });
             toast(`${res.atualizados} itens marcados como emitidos.`);
+            ultimaSincronizacaoMs = Date.now();
             if (res.resumo) {
               ESTADO.resumo = res.resumo;
               renderDashboard();
