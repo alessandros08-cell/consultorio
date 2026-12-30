@@ -88,21 +88,150 @@
       accent-color: var(--primary); flex-shrink: 0;
     }
 
+    /* Cabeçalho limpo com botão ☰ à esquerda */
     header {
       background: var(--primary);
       color: #fff;
-      padding: 16px 18px;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
       z-index: 40;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
-    header h1 { font-size: 17px; font-weight: 600; line-height: 1.2; }
-    header span { font-size: 12px; opacity: 0.85; }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .hdr-title-box { min-width: 0; }
+    header h1 {
+      font-size: 17px; font-weight: 600; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    header span { font-size: 12px; opacity: 0.85; display: block; }
     .hdr-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Botão hambúrguer discreto (3 risquinhos) */
+    .btn-menu-icon {
+      background: transparent;
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 6px;
+    }
+    .btn-menu-icon:active { background: rgba(255,255,255,0.16); }
+    .btn-menu-icon i {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: #fff;
+      border-radius: 2px;
+    }
+
+    /* Gaveta Lateral (Mobile) */
+    .drawer-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      z-index: 180;
+    }
+    .drawer-panel {
+      background: #fff;
+      width: 280px;
+      max-width: 82vw;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 6px 0 28px rgba(0,0,0,0.18);
+      animation: slideRight 0.2s ease;
+    }
+    @keyframes slideRight { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+    .drawer-head {
+      background: var(--primary);
+      color: #fff;
+      padding: 22px 18px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .drawer-head-title { font-size: 16px; font-weight: 700; line-height: 1.25; }
+    .drawer-head-plan {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.18);
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .drawer-close-btn {
+      background: rgba(255,255,255,0.14);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .drawer-body {
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .drawer-sec-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      padding: 8px 12px 4px;
+    }
+    .drawer-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .drawer-item:active { background: var(--bg); }
+    .drawer-item.active { background: var(--primary-light); color: var(--primary); }
+    .drawer-item .d-icon { font-size: 17px; width: 22px; text-align: center; color: var(--primary); }
+    .drawer-item.danger { color: var(--danger); }
+    .drawer-item.danger .d-icon { color: var(--danger); }
+    .drawer-sep { height: 1px; background: var(--border); margin: 10px 8px; }
+    .drawer-foot {
+      padding: 12px 16px 18px;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
 
     main { max-width: 560px; margin: 0 auto; padding: 14px; }
     .tab { display: none; }
@@ -166,6 +295,26 @@
     .btn-outline { background: var(--primary-light); color: var(--primary); }
     .btn-danger-soft { background: #FED7D7; color: var(--danger); }
     .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; margin-top: 0; border-radius: 8px; }
+
+    /* Atalhos de período no Relatório */
+    .chip-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .chip-btn:active { background: var(--primary-light); border-color: var(--primary); }
 
     .item {
       display: flex;
@@ -340,7 +489,7 @@
       position: fixed; inset: 0;
       background: rgba(15, 23, 42, 0.45);
       display: none; align-items: flex-end; justify-content: center;
-      z-index: 110;
+      z-index: 190;
     }
     .sheet-box {
       background: #fff;
@@ -400,6 +549,14 @@
     }
     .oculto { display: none !important; }
 
+    /* Itens extras do menu lateral aparecem somente no computador */
+    @media (max-width: 859px) {
+      .nav-desktop-only,
+      .nav-sep-desktop {
+        display: none !important;
+      }
+    }
+
     /* =====================================================================
      * LAYOUT DESKTOP HARMONIOSO (CELULAR < 860px INTACTO)
      * ===================================================================== */
@@ -407,6 +564,11 @@
       body {
         padding-top: var(--header-h);
         padding-bottom: 36px;
+      }
+
+      #btnMenuDrawer,
+      #menuDrawerOverlay {
+        display: none !important;
       }
 
       header {
@@ -470,6 +632,16 @@
         color: var(--text);
       }
 
+      nav button.nav-danger { color: var(--danger); }
+      nav button.nav-danger:hover { background: #FFF5F5; color: var(--danger); }
+
+      .nav-sep-desktop {
+        height: 1px;
+        background: var(--border);
+        margin: 10px 8px;
+        flex-shrink: 0;
+      }
+
       nav .icon {
         font-size: 18px;
         width: 22px;
@@ -519,15 +691,14 @@
       .btn-primary:hover { filter: brightness(1.08); }
       .btn-outline:hover { background: #D7E6E6; }
       .btn-danger-soft:hover { background: #FEB2B2; }
+      .chip-btn:hover { background: var(--primary-light); border-color: var(--primary); }
       .cal-day:not(.empty):not(.selected):hover { background: var(--bg); }
       .sheet-option:not(.selected):hover { background: var(--bg); }
       .time-slot:not(.selected):hover { border-color: var(--primary); }
     }
 
     @media (min-width: 1060px) {
-      .tab {
-        max-width: 1120px;
-      }
+      .tab { max-width: 1120px; }
 
       #tab-inicio.active {
         display: grid;
@@ -614,12 +785,22 @@
         grid-row: 1 / span 4;
         margin-bottom: 0;
       }
+
+      /* RELATÓRIOS: Filtros à esquerda + Prévia/Download PDF à direita */
+      #tab-relatorios.active {
+        display: grid;
+        grid-template-columns: 440px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      #tab-relatorios > .card { margin-bottom: 0; }
     }
   </style>
 </head>
 <body>
 
-  <!-- TELA DE ATIVAÇÃO (QUANDO NÃO HÁ URL SALVA) -->
+  <!-- TELA DE ATIVAÇÃO -->
   <div id="telaAtivacao" class="fullscreen-overlay">
     <div class="login-card">
       <h2>Ativar Consultório</h2>
@@ -629,7 +810,7 @@
     </div>
   </div>
 
-  <!-- TELA DE LOGIN COM SENHA -->
+  <!-- TELA DE LOGIN -->
   <div id="telaLogin" class="fullscreen-overlay">
     <div class="login-card">
       <h2>Gestão de Consultório</h2>
@@ -640,7 +821,7 @@
     </div>
   </div>
 
-  <!-- PAINEL ADMIN (ACESSÍVEL VIA ?admin=1): LINK MÁGICO + GERADOR DE CHAVE OFFLINE -->
+  <!-- PAINEL ADMIN (?admin=1) -->
   <div id="telaAdmin" class="fullscreen-overlay">
     <div class="login-card">
       <h2>Painel do Produtor</h2>
@@ -694,15 +875,49 @@
     </div>
   </div>
 
+  <!-- GAVETA LATERAL (MOBILE) -->
+  <div id="menuDrawerOverlay" class="drawer-overlay" onclick="if(event.target.id==='menuDrawerOverlay') fecharMenuDrawer()">
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-head-title" id="drawerProfissional">Consultório</div>
+          <span class="drawer-head-plan" id="drawerPlanoBadge">Plano Essencial</span>
+        </div>
+        <button type="button" class="drawer-close-btn" onclick="fecharMenuDrawer()" aria-label="Fechar menu">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="drawer-sec-lbl">Gestão</div>
+        <button type="button" id="drawerBtnRelatorios" class="drawer-item" data-tab="relatorios" style="display:none;" onclick="mudarAba('relatorios')">
+          <span class="d-icon">≡</span><span>Relatórios (PDF)</span>
+        </button>
+
+        <div class="drawer-sep"></div>
+        <div class="drawer-sec-lbl">Conta</div>
+        <button type="button" id="drawerBtnUpgrade" class="drawer-item" style="display:none;" onclick="fecharMenuDrawer(); abrirModalLicenca();">
+          <span class="d-icon">✦</span><span>Ativar Upgrade</span>
+        </button>
+        <button type="button" class="drawer-item danger" onclick="fecharMenuDrawer(); sairApp();">
+          <span class="d-icon">↪</span><span>Sair da conta</span>
+        </button>
+      </div>
+
+      <div class="drawer-foot">Gestão de Consultório • Dados salvos no seu Google Drive</div>
+    </aside>
+  </div>
+
   <header>
-    <div>
-      <h1 id="hdrProfissional">Consultório</h1>
-      <span id="hdrCompetencia">Carregando...</span>
+    <div class="hdr-left">
+      <button type="button" id="btnMenuDrawer" class="btn-menu-icon" onclick="abrirMenuDrawer()" aria-label="Abrir menu">
+        <i></i><i></i><i></i>
+      </button>
+      <div class="hdr-title-box">
+        <h1 id="hdrProfissional">Consultório</h1>
+        <span id="hdrCompetencia">Carregando...</span>
+      </div>
     </div>
     <div class="hdr-actions">
-      <button id="btnPlanoHdr" class="btn btn-sm" style="display:none;background:rgba(255,255,255,0.24);color:#fff;" onclick="abrirModalLicenca()">Upgrade</button>
       <button class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;" onclick="recarregarTudo()">Atualizar</button>
-      <button class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;" onclick="sairApp()">Sair</button>
     </div>
   </header>
 
@@ -781,7 +996,6 @@
         <div class="cal-grid" id="calGrid"></div>
       </div>
 
-      <!-- FORMULÁRIO DE NOVO AGENDAMENTO -->
       <div id="formAgendaCard" class="card oculto">
         <div class="item-title" style="margin-bottom:4px;">Novo Agendamento</div>
 
@@ -820,7 +1034,6 @@
         </div>
       </div>
 
-      <!-- SESSÕES DO DIA SELECIONADO -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <div class="item-title" id="tituloDiaAgenda">Atendimentos</div>
@@ -924,7 +1137,6 @@
         <div id="resultadoLivroCaixa" style="display:none;margin-top:10px;"></div>
       </div>
 
-      <!-- FORMULÁRIO DE NOVA DESPESA -->
       <div id="formDespesaCard" class="card" style="display:none;">
         <div class="item-title" style="margin-bottom:4px;">Nova Despesa</div>
 
@@ -974,13 +1186,11 @@
         </div>
       </div>
 
-      <!-- RESUMO POR CATEGORIA -->
       <div id="cardCategoriasDesp" class="card" style="display:none;">
         <div class="item-title">Resumo por categoria</div>
         <div id="listaCategoriasDesp" class="cat-list"></div>
       </div>
 
-      <!-- LANÇAMENTOS DE DESPESAS DO MÊS -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <div class="item-title">Despesas do período</div>
@@ -1005,7 +1215,6 @@
         </div>
       </div>
 
-      <!-- PAINEL DE DOCUMENTOS EM PDF -->
       <div id="formDocsCard" class="card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div>
@@ -1171,6 +1380,76 @@
 
       <div id="resultadoReceita" class="card" style="display:none;"></div>
     </section>
+
+    <!-- ABA RELATÓRIOS / DEMONSTRATIVOS EM PDF -->
+    <section id="tab-relatorios" class="tab">
+      <div class="card">
+        <div class="item-title" style="margin-bottom:4px;">Demonstrativos em PDF</div>
+        <div class="item-sub">Filtre lançamentos ou despesas e gere um PDF pronto para download ou impressão.</div>
+
+        <label>Tipo de demonstrativo</label>
+        <input type="hidden" id="relTipo" value="receitas">
+        <button type="button" class="select-btn" id="btn_relTipo" onclick="abrirSeletor('relTipo')">
+          <span>Lançamentos (Receitas)</span><span class="select-arrow">▼</span>
+        </button>
+
+        <div class="chip-row">
+          <button type="button" class="chip-btn" onclick="aplicarAtalhoPeriodoRelatorio('mes_atual')">Este mês</button>
+          <button type="button" class="chip-btn" onclick="aplicarAtalhoPeriodoRelatorio('mes_anterior')">Mês anterior</button>
+          <button type="button" class="chip-btn" onclick="aplicarAtalhoPeriodoRelatorio('ano_atual')">Ano atual</button>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Data inicial</label>
+            <input type="date" id="relDataInicio">
+          </div>
+          <div>
+            <label>Data final</label>
+            <input type="date" id="relDataFim">
+          </div>
+        </div>
+
+        <!-- Filtros de Receitas -->
+        <div id="filtrosRelReceita">
+          <label>Paciente</label>
+          <input type="hidden" id="relPaciente" value="">
+          <button type="button" class="select-btn" id="btn_relPaciente" onclick="abrirSeletor('relPaciente')">
+            <span>Todos os pacientes</span><span class="select-arrow">▼</span>
+          </button>
+
+          <label>Status do pagamento</label>
+          <input type="hidden" id="relStatus" value="Todos">
+          <button type="button" class="select-btn" id="btn_relStatus" onclick="abrirSeletor('relStatus')">
+            <span>Todos (Pagos e Pendentes)</span><span class="select-arrow">▼</span>
+          </button>
+        </div>
+
+        <!-- Filtros de Despesas -->
+        <div id="filtrosRelDespesa" style="display:none;">
+          <label>Categoria de despesa</label>
+          <input type="hidden" id="relCategoria" value="">
+          <button type="button" class="select-btn" id="btn_relCategoria" onclick="abrirSeletor('relCategoria')">
+            <span>Todas as categorias</span><span class="select-arrow">▼</span>
+          </button>
+
+          <label>Dedutibilidade (Carnê-Leão)</label>
+          <input type="hidden" id="relDedutivel" value="Todos">
+          <button type="button" class="select-btn" id="btn_relDedutivel" onclick="abrirSeletor('relDedutivel')">
+            <span>Todas as despesas</span><span class="select-arrow">▼</span>
+          </button>
+        </div>
+
+        <label class="mod-check" style="margin-top:12px;">
+          <input type="checkbox" id="chkRelSalvarDrive">
+          <span>Salvar cópia na pasta Financeiro do Drive</span>
+        </label>
+
+        <button type="button" class="btn btn-primary" onclick="gerarRelatorioUI()">Gerar Demonstrativo (PDF)</button>
+      </div>
+
+      <div id="resultadoRelatorio" class="card" style="display:none;"></div>
+    </section>
   </main>
 
   <nav>
@@ -1180,6 +1459,12 @@
     <button id="navDespesas" data-tab="despesas" style="display:none;" onclick="mudarAba('despesas')"><span class="icon">▤</span>Caixa</button>
     <button data-tab="pacientes" onclick="mudarAba('pacientes')"><span class="icon">☺</span>Pacientes</button>
     <button data-tab="receita" onclick="mudarAba('receita')"><span class="icon">✓</span>Receita</button>
+
+    <!-- Itens adicionais exibidos no menu lateral do computador -->
+    <div class="nav-sep-desktop"></div>
+    <button id="navRelatoriosDesktop" class="nav-desktop-only" data-tab="relatorios" style="display:none;" onclick="mudarAba('relatorios')"><span class="icon">≡</span>Relatórios</button>
+    <button id="navUpgradeDesktop" class="nav-desktop-only" style="display:none;" onclick="abrirModalLicenca()"><span class="icon">✦</span>Upgrade</button>
+    <button id="navSairDesktop" class="nav-desktop-only nav-danger" onclick="sairApp()"><span class="icon">↪</span>Sair</button>
   </nav>
 
   <!-- Modal de Confirmação -->
@@ -1253,6 +1538,7 @@
     let acaoModalPendente = null;
     let seletorAtualId = null;
     let campoHoraAlvoId = 'agHora';
+    let ultimoRelatorioBlobUrl = '';
 
     // Controle da sincronização automática silenciosa
     const INTERVALO_SYNC_SILENCIOSA_MS = 60000; // 60 segundos
@@ -1291,6 +1577,18 @@
       value: String(idx + 1).padStart(2, '0'),
       label
     }));
+
+    const CATEGORIAS_DESPESAS = [
+      'Aluguel / Coworking',
+      'Água, Luz e Internet',
+      'Conselho (CRP / Classe)',
+      'Supervisão / Formação',
+      'Software / Sistemas',
+      'Material de Escritório',
+      'Marketing / Divulgação',
+      'Contabilidade / Taxas',
+      'Outras Despesas'
+    ];
 
     const HORARIOS_GRADE = [];
     for (let h = 7; h <= 21; h++) {
@@ -1387,17 +1685,7 @@
       despAno: { titulo: 'Ano do Livro-Caixa', opcoes: [], onChange: () => carregarDespesasMesUI(true) },
       despCategoria: {
         titulo: 'Categoria da Despesa',
-        opcoes: [
-          { value: 'Aluguel / Coworking', label: 'Aluguel / Coworking' },
-          { value: 'Água, Luz e Internet', label: 'Água, Luz e Internet' },
-          { value: 'Conselho (CRP / Classe)', label: 'Conselho (CRP / Classe)' },
-          { value: 'Supervisão / Formação', label: 'Supervisão / Formação' },
-          { value: 'Software / Sistemas', label: 'Software / Sistemas' },
-          { value: 'Material de Escritório', label: 'Material de Escritório' },
-          { value: 'Marketing / Divulgação', label: 'Marketing / Divulgação' },
-          { value: 'Contabilidade / Taxas', label: 'Contabilidade / Taxas' },
-          { value: 'Outras Despesas', label: 'Outras Despesas' }
-        ]
+        opcoes: CATEGORIAS_DESPESAS.map(c => ({ value: c, label: c }))
       },
       despDedutivel: {
         titulo: 'Dedutível no Carnê-Leão?',
@@ -1416,6 +1704,38 @@
           { value: 'Transferência', label: 'Transferência' },
           { value: 'Dinheiro', label: 'Dinheiro' }
         ]
+      },
+      // Seletores da tela de Relatórios
+      relTipo: {
+        titulo: 'Tipo de Demonstrativo',
+        opcoes: [{ value: 'receitas', label: 'Lançamentos (Receitas)' }],
+        onChange: atualizarVisibilidadeFiltrosRelatorio
+      },
+      relPaciente: {
+        titulo: 'Filtrar por Paciente',
+        opcoes: [{ value: '', label: 'Todos os pacientes' }]
+      },
+      relStatus: {
+        titulo: 'Status do Pagamento',
+        opcoes: [
+          { value: 'Todos', label: 'Todos (Pagos e Pendentes)' },
+          { value: 'Pago', label: 'Somente Pagos' },
+          { value: 'Pendente', label: 'Somente Pendentes' }
+        ]
+      },
+      relCategoria: {
+        titulo: 'Categoria de Despesa',
+        opcoes: [{ value: '', label: 'Todas as categorias' }].concat(
+          CATEGORIAS_DESPESAS.map(c => ({ value: c, label: c }))
+        )
+      },
+      relDedutivel: {
+        titulo: 'Dedutibilidade (Carnê-Leão)',
+        opcoes: [
+          { value: 'Todos', label: 'Todas as despesas' },
+          { value: 'SIM', label: 'Somente dedutíveis' },
+          { value: 'NÃO', label: 'Somente não dedutíveis' }
+        ]
       }
     };
 
@@ -1432,9 +1752,16 @@
       return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
-    /* =====================================================================
-     * SINCRONIZAÇÃO AUTOMÁTICA SILENCIOSA (COM 3 TRAVAS DE SEGURANÇA)
-     * ===================================================================== */
+    /* GAVETA LATERAL (MOBILE) */
+    function abrirMenuDrawer() {
+      document.getElementById('menuDrawerOverlay').style.display = 'block';
+    }
+
+    function fecharMenuDrawer() {
+      document.getElementById('menuDrawerOverlay').style.display = 'none';
+    }
+
+    /* SINCRONIZAÇÃO AUTOMÁTICA SILENCIOSA */
     function elementoVisivel(id) {
       const el = document.getElementById(id);
       if (!el) return false;
@@ -1444,6 +1771,7 @@
     function estaEditandoOuOcupado() {
       const bloqueios = [
         'telaAtivacao', 'telaLogin', 'telaAdmin',
+        'menuDrawerOverlay',
         'modalConfirm', 'modalLicenca',
         'sheetPicker', 'timePickerSheet', 'loader',
         'formAgendaCard', 'formDespesaCard', 'formPacienteCard', 'formDocsCard'
@@ -1461,9 +1789,7 @@
       if (sincronizandoSilenciosamente) return;
       if (!API_URL || !TOKEN_SALVO) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-      // Trava 1: intervalo mínimo de 60 segundos
       if (Date.now() - ultimaSincronizacaoMs < INTERVALO_SYNC_SILENCIOSA_MS) return;
-      // Trava 2: pausa se houver formulário, modal ou campo em edição
       if (estaEditandoOuOcupado()) return;
 
       sincronizandoSilenciosamente = true;
@@ -1473,7 +1799,7 @@
           await aplicarEstadoInicial(res, false, true);
         }
       } catch (e) {
-        // Trava 3: falha silenciosa (sem exibir erro na tela se sinal oscilar)
+        // Falha silenciosa
       } finally {
         sincronizandoSilenciosamente = false;
       }
@@ -1481,16 +1807,10 @@
 
     function inicializarSyncSilenciosa() {
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          sincronizarSilenciosamente();
-        }
+        if (document.visibilityState === 'visible') sincronizarSilenciosamente();
       });
-      window.addEventListener('focus', () => {
-        sincronizarSilenciosamente();
-      });
-      window.addEventListener('online', () => {
-        sincronizarSilenciosamente();
-      });
+      window.addEventListener('focus', () => sincronizarSilenciosamente());
+      window.addEventListener('online', () => sincronizarSilenciosamente());
     }
 
     window.onload = () => {
@@ -1503,6 +1823,7 @@
       document.getElementById('agData').value = hoje;
       document.getElementById('despData').value = hoje;
       document.getElementById('docDecData').value = hoje;
+      aplicarAtalhoPeriodoRelatorio('mes_atual');
       popularAnosSeletor();
       inicializarSwipeCalendario();
       inicializarSyncSilenciosa();
@@ -1630,7 +1951,7 @@
         const chaveFinal = `GC-${codigoPlano}-${hash}`;
 
         document.getElementById('outputChaveGerada').value = chaveFinal;
-        const msgWhats = `Olá! Aqui está a sua chave de liberação do Gestão de Consultório:\n\n*${chaveFinal}*\n\nPara ativar, abra o aplicativo no celular, toque em *Upgrade* no canto superior e cole esta chave.`;
+        const msgWhats = `Olá! Aqui está a sua chave de liberação do Gestão de Consultório:\n\n*${chaveFinal}*\n\nPara ativar, abra o aplicativo no celular, toque no menu (☰), selecione *Ativar Upgrade* e cole esta chave.`;
         document.getElementById('btnWhatsChave').href = `https://wa.me/?text=${encodeURIComponent(msgWhats)}`;
         document.getElementById('boxChaveGerada').style.display = 'block';
         toast('Chave gerada com sucesso!');
@@ -1658,9 +1979,7 @@
       document.getElementById('modalLicenca').style.display = 'flex';
     }
 
-    function fecharModalLicenca() {
-      document.getElementById('modalLicenca').style.display = 'none';
-    }
+    function fecharModalLicenca() { document.getElementById('modalLicenca').style.display = 'none'; }
 
     async function ativarLicencaUI() {
       const chave = document.getElementById('inputChaveLicenca').value.trim().toUpperCase();
@@ -1758,7 +2077,7 @@
       const texto = achado ? achado.label : (textoFallback || 'Selecione...');
 
       btn.querySelector('span').textContent = texto;
-      if (!valor) btn.classList.add('placeholder');
+      if (!valor && !achado) btn.classList.add('placeholder');
       else btn.classList.remove('placeholder');
     }
 
@@ -1828,9 +2147,7 @@
       document.getElementById('timePickerSheet').style.display = 'flex';
     }
 
-    function fecharSeletorHorario() {
-      document.getElementById('timePickerSheet').style.display = 'none';
-    }
+    function fecharSeletorHorario() { document.getElementById('timePickerSheet').style.display = 'none'; }
 
     function escolherHorarioGrade(horaStr) {
       definirHoraCampo(campoHoraAlvoId, horaStr);
@@ -1916,11 +2233,15 @@
 
     function mudarAba(nome) {
       fecharFormAgenda();
+      fecharMenuDrawer();
       document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-' + nome).classList.add('active');
-      const navBtn = document.querySelector(`nav button[data-tab="${nome}"]`);
-      if (navBtn) navBtn.classList.add('active');
+      document.querySelectorAll('nav button, .drawer-item').forEach(el => el.classList.remove('active'));
+
+      const tabEl = document.getElementById('tab-' + nome);
+      if (tabEl) tabEl.classList.add('active');
+
+      document.querySelectorAll(`nav button[data-tab="${nome}"], .drawer-item[data-tab="${nome}"]`)
+        .forEach(btn => btn.classList.add('active'));
       window.scrollTo(0, 0);
     }
 
@@ -1929,11 +2250,16 @@
       ultimaSincronizacaoMs = Date.now();
       document.getElementById('hdrProfissional').textContent = res.profissional;
       document.getElementById('hdrCompetencia').textContent = 'Competência ' + res.competenciaAtual;
+      document.getElementById('drawerProfissional').textContent = res.profissional;
+      document.getElementById('drawerPlanoBadge').textContent = `Plano ${res.plano || 'Essencial'}`;
 
-      const btnPlano = document.getElementById('btnPlanoHdr');
-      if (btnPlano) {
-        btnPlano.style.display = (res.plano === 'Completo') ? 'none' : 'inline-flex';
-      }
+      const mostrarUpgrade = res.plano !== 'Completo';
+      document.getElementById('drawerBtnUpgrade').style.display = mostrarUpgrade ? 'flex' : 'none';
+      document.getElementById('navUpgradeDesktop').style.display = mostrarUpgrade ? 'flex' : 'none';
+
+      const temRelatorios = Boolean(res.modulos && res.modulos.relatorios);
+      document.getElementById('drawerBtnRelatorios').style.display = temRelatorios ? 'flex' : 'none';
+      document.getElementById('navRelatoriosDesktop').style.display = temRelatorios ? 'flex' : 'none';
 
       if (!seletorInicializado) {
         definirSeletorCompetencia(res.competenciaAtual);
@@ -1970,6 +2296,20 @@
       document.getElementById('navDespesas').style.display = temDespesas ? 'flex' : 'none';
       document.getElementById('cardCaixaInicio').style.display = temDespesas ? 'block' : 'none';
 
+      // Atualiza opções disponíveis na tela de Relatórios conforme o plano
+      OPCOES_SELETORES.relTipo.opcoes = temDespesas
+        ? [
+            { value: 'receitas', label: 'Lançamentos (Receitas)' },
+            { value: 'despesas', label: 'Despesas (Livro-Caixa)' },
+            { value: 'consolidado', label: 'Consolidado (Receitas × Despesas)' }
+          ]
+        : [{ value: 'receitas', label: 'Lançamentos (Receitas)' }];
+
+      if (!temDespesas && document.getElementById('relTipo').value !== 'receitas') {
+        definirValorSeletor('relTipo', 'receitas');
+      }
+      atualizarVisibilidadeFiltrosRelatorio();
+
       if (temDespesas) {
         renderResumoCaixaInicio(res.despesasMes);
         const compDespSel = obterCompetenciaDespesaSelecionada();
@@ -2005,6 +2345,108 @@
       } catch (err) {
         toast(err.message);
         return false;
+      } finally {
+        showLoader(false);
+      }
+    }
+
+    /* =====================================================================
+     * RELATÓRIOS / DEMONSTRATIVOS EM PDF
+     * ===================================================================== */
+    function aplicarAtalhoPeriodoRelatorio(atalho) {
+      const hoje = obterHojeDate();
+      let ini, fim;
+
+      if (atalho === 'mes_atual') {
+        ini = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+        fim = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+      } else if (atalho === 'mes_anterior') {
+        ini = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+        fim = new Date(hoje.getFullYear(), hoje.getMonth(), 0);
+      } else {
+        ini = new Date(hoje.getFullYear(), 0, 1);
+        fim = new Date(hoje.getFullYear(), 11, 31);
+      }
+
+      document.getElementById('relDataInicio').value = formatarDataISO(ini);
+      document.getElementById('relDataFim').value = formatarDataISO(fim);
+    }
+
+    function atualizarVisibilidadeFiltrosRelatorio() {
+      const tipo = document.getElementById('relTipo').value;
+      document.getElementById('filtrosRelReceita').style.display = (tipo === 'receitas' || tipo === 'consolidado') ? 'block' : 'none';
+      document.getElementById('filtrosRelDespesa').style.display = (tipo === 'despesas' || tipo === 'consolidado') ? 'block' : 'none';
+    }
+
+    function base64ParaBlobPDF(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: 'application/pdf' });
+    }
+
+    async function gerarRelatorioUI() {
+      const payload = {
+        tipo: document.getElementById('relTipo').value,
+        dataInicio: document.getElementById('relDataInicio').value,
+        dataFim: document.getElementById('relDataFim').value,
+        idPaciente: document.getElementById('relPaciente').value,
+        statusPagamento: document.getElementById('relStatus').value,
+        categoria: document.getElementById('relCategoria').value,
+        dedutivel: document.getElementById('relDedutivel').value,
+        salvarNoDrive: document.getElementById('chkRelSalvarDrive').checked
+      };
+
+      if (!payload.dataInicio || !payload.dataFim) {
+        return toast('Informe a data inicial e a data final.');
+      }
+      if (payload.dataInicio > payload.dataFim) {
+        return toast('A data inicial não pode ser maior que a final.');
+      }
+
+      showLoader(true);
+      try {
+        const res = await chamarAPI('gerarRelatorio', payload);
+
+        if (ultimoRelatorioBlobUrl) {
+          URL.revokeObjectURL(ultimoRelatorioBlobUrl);
+        }
+        const blob = base64ParaBlobPDF(res.pdfBase64);
+        ultimoRelatorioBlobUrl = URL.createObjectURL(blob);
+
+        const r = res.resumo || {};
+        const linhasResumo = [];
+        if (r.tipo === 'receitas' || r.tipo === 'consolidado') {
+          linhasResumo.push(`<div class="cat-row"><span>Recebido (${r.qtdReceitas} lanç.)</span><strong class="val-green">${moeda(r.totalRecebido)}</strong></div>`);
+          if (r.totalPendente > 0) {
+            linhasResumo.push(`<div class="cat-row"><span>Pendente (A receber)</span><strong class="val-amber">${moeda(r.totalPendente)}</strong></div>`);
+          }
+        }
+        if (r.tipo === 'despesas' || r.tipo === 'consolidado') {
+          linhasResumo.push(`<div class="cat-row"><span>Despesas (${r.qtdDespesas} itens)</span><strong class="val-red">${moeda(r.totalDespesas)}</strong></div>`);
+          linhasResumo.push(`<div class="cat-row"><span>Dedutível Carnê-Leão</span><strong class="val-green">${moeda(r.totalDedutivel)}</strong></div>`);
+        }
+        if (r.tipo === 'consolidado') {
+          const cls = r.saldo >= 0 ? 'val-green' : 'val-red';
+          linhasResumo.push(`<div class="cat-row"><span>Resultado Líquido</span><strong class="${cls}">${moeda(r.saldo)}</strong></div>`);
+        }
+
+        const box = document.getElementById('resultadoRelatorio');
+        box.style.display = 'block';
+        box.innerHTML = `
+          <span class="badge badge-ok">Demonstrativo PDF pronto</span>
+          <div class="item-sub" style="margin-top:6px;">${escaparHTML(res.nomeArquivo)}</div>
+          <div class="cat-list" style="margin-top:10px;">${linhasResumo.join('')}</div>
+          <div class="row-2" style="margin-top:12px;">
+            <a class="btn btn-primary btn-sm" style="width:100%;" href="${ultimoRelatorioBlobUrl}" target="_blank" rel="noopener">Visualizar / Imprimir</a>
+            <a class="btn btn-outline btn-sm" style="width:100%;" href="${ultimoRelatorioBlobUrl}" download="${escaparHTML(res.nomeArquivo)}">Baixar PDF</a>
+          </div>
+          ${res.urlArquivo ? `<a class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;" href="${res.urlArquivo}" target="_blank" rel="noopener">Abrir cópia salva no Drive</a>` : ''}`;
+
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        toast('Demonstrativo gerado!');
+      } catch (err) {
+        toast(err.message);
       } finally {
         showLoader(false);
       }
@@ -2709,9 +3151,14 @@
 
     function renderSelectPacientes() {
       const ativos = ESTADO.pacientes.filter(p => p.status === 'Ativo');
-      const opcoes = ativos.map(p => ({ value: p.id, label: p.nome }));
-      OPCOES_SELETORES.lancPaciente.opcoes = opcoes;
-      OPCOES_SELETORES.agPaciente.opcoes = opcoes;
+      const opcoesAtivos = ativos.map(p => ({ value: p.id, label: p.nome }));
+      OPCOES_SELETORES.lancPaciente.opcoes = opcoesAtivos;
+      OPCOES_SELETORES.agPaciente.opcoes = opcoesAtivos;
+
+      // Relatórios incluem todos os pacientes (mesmo inativos) para histórico
+      OPCOES_SELETORES.relPaciente.opcoes = [{ value: '', label: 'Todos os pacientes' }].concat(
+        ESTADO.pacientes.map(p => ({ value: p.id, label: p.nome }))
+      );
 
       const atualLanc = document.getElementById('lancPaciente').value;
       definirValorSeletor('lancPaciente', atualLanc, 'Selecione um paciente...');
